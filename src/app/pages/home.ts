@@ -18,8 +18,9 @@ import { TagList } from '../shared/tag-list';
           qui tiennent en prod.
         </h1>
         <p class="lead">
-          Développeur full-stack Java &amp; cloud. Spring Boot, Angular, React côté code.
-          AWS, Kubernetes, Terragrunt côté infra.
+          Ingénieur Full Stack senior, spécialiste du back-end Java. Dix ans à concevoir et moderniser
+          des systèmes à forte volumétrie dans la banque, le refinancement, la titrisation et l'assurance.
+          Microservices, Angular et serverless AWS, avec une culture de l'infra as code et de la livraison continue.
         </p>
         <div class="actions">
           <a routerLink="/missions" class="btn btn--primary">Voir mes missions</a>
@@ -28,7 +29,7 @@ import { TagList } from '../shared/tag-list';
       </div>
 
       <div class="graph" role="img"
-           aria-label="Carte de compétences : Java et Spring, Angular, Kubernetes, MongoDB et DynamoDB, AWS et Terragrunt, React">
+           aria-label="Carte de compétences : Java et Spring, Angular, Kubernetes, bases SQL et NoSQL, AWS et Terragrunt, Lambda et Step Functions">
         @for (link of links; track $index) {
           <span class="graph__link" aria-hidden="true"
                 [style.left.px]="link.x" [style.top.px]="link.y" [style.width.px]="link.w" [style.height.px]="link.h"></span>
@@ -158,9 +159,9 @@ export class Home {
     { label: 'Java · Spring', kind: 'backend', x: 20, y: 40, w: 150 },
     { label: 'Angular', kind: 'frontend', x: 390, y: 40, w: 150 },
     { label: 'Kubernetes', kind: 'orchestration', x: 0, y: 202, w: 140 },
-    { label: 'Mongo · Dynamo', kind: 'data', x: 420, y: 202, w: 140 },
+    { label: 'SQL · NoSQL', kind: 'data', x: 420, y: 202, w: 140 },
     { label: 'AWS · Terragrunt', kind: 'cloud & IaC', x: 20, y: 364, w: 150 },
-    { label: 'React', kind: 'frontend', x: 390, y: 364, w: 150 },
+    { label: 'Step Functions', kind: 'serverless', x: 390, y: 364, w: 150 },
   ];
 
   protected readonly links = [
@@ -179,7 +180,7 @@ export class Home {
   constructor() {
     inject(SeoService).set(
       '',
-      'Développeur full-stack Java & cloud : Spring Boot, Angular, AWS, Kubernetes, Terragrunt. Missions, projets et articles.',
+      'Ingénieur Full Stack senior Java · Angular · AWS : dix ans de systèmes à forte volumétrie dans la banque et l’assurance. Missions, projets et articles.',
     );
   }
 }

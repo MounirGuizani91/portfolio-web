@@ -10,7 +10,7 @@ export class SeoService {
   private readonly meta = inject(Meta);
 
   set(pageTitle: string, description: string, options: { noindex?: boolean } = {}): void {
-    const fullTitle = pageTitle ? `${pageTitle} · ${SITE_NAME}` : `${SITE_NAME} · Développeur full-stack Java & cloud`;
+    const fullTitle = pageTitle ? `${pageTitle} · ${SITE_NAME}` : `${SITE_NAME} · Ingénieur Full Stack Senior — Java · Angular · AWS`;
     this.title.setTitle(fullTitle);
     this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({ property: 'og:title', content: fullTitle });

@@ -11,7 +11,7 @@ import { TagList } from '../shared/tag-list';
     <section class="container page-head">
       <p class="mono accent">$ ls ~/projets</p>
       <h1 class="display">Projets</h1>
-      <p class="lead">Ce que je construis en dehors des missions, code source à l'appui.</p>
+      <p class="lead">Ce portfolio et mes projets académiques, code et architecture à l'appui.</p>
     </section>
     <section class="container">
       <div class="cards">

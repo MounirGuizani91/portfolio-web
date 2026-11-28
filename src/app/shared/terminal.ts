@@ -131,7 +131,7 @@ export class Terminal {
           'exit                 fermer',
         ].join('\n');
       case 'whoami':
-        return 'mounir · développeur full-stack java & cloud\n// aime : les archis propres, les pipelines verts, les factures AWS à 2 €';
+        return 'mounir · ingénieur full stack senior · java · angular · aws\n// 10 ans : banque, refinancement, titrisation, assurance\n// aime : le code testé, les archis propres, les pipelines verts';
       case 'kubectl':
         return this.skills();
       case 'ls':
@@ -148,7 +148,7 @@ export class Terminal {
         return `cd: ${page}: page introuvable`;
       }
       case 'cat':
-        return 'Formulaire : /contact\nLinkedIn  : [ton profil]\nGitHub    : [ton github]';
+        return 'Formulaire : /contact\nE-mail     : mounirguizani91@gmail.com\nGitHub     : github.com/MounirGuizani91';
       case 'exit':
         return null;
       case 'sudo':
