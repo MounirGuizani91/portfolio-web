@@ -36,6 +36,8 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/article-detail').then((m) => m.ArticleDetail),
   },
   { path: 'contact', loadComponent: () => import('./pages/contact').then((m) => m.Contact) },
+  // Back-office (non référencé, protégé par la clé d'administration de l'API)
+  { path: 'admin', loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes) },
   // Page 404 prérendue : CloudFront la renvoie pour toute URL inconnue
   { path: '404', loadComponent: () => import('./pages/not-found').then((m) => m.NotFound) },
   { path: '**', loadComponent: () => import('./pages/not-found').then((m) => m.NotFound) },

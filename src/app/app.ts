@@ -46,6 +46,9 @@ export class App {
         )
         .subscribe((e) => {
           const path = e.urlAfterRedirects.split(/[?#]/)[0] || '/';
+          if (path.startsWith('/admin')) {
+            return; // le back-office ne compte pas comme une visite
+          }
           http.post(`${API_URL}/stats/view`, { path }).subscribe({ error: () => undefined });
         });
     }
