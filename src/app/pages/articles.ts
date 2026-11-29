@@ -1,30 +1,52 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContentService, formatDay } from '../content/content.service';
+import { I18n, LocalizePipe } from '../i18n/i18n';
 import { SeoService } from '../shared/seo.service';
+
+const COPY = {
+  fr: {
+    lead: "Ce que j'apprends en mission, écrit pour qu'on n'ait pas à le réapprendre.",
+    search: 'Rechercher',
+    placeholder: 'ex. terragrunt, lambda…',
+    filter: 'Filtrer par sujet',
+    all: 'tous',
+    empty: 'Aucun article ne correspond. Essayez un autre mot.',
+    seo: 'Articles techniques : Java, Spring Boot, AWS, Kubernetes, Terragrunt.',
+  },
+  en: {
+    lead: "What I learn on missions, written down so nobody has to learn it twice.",
+    search: 'Search',
+    placeholder: 'e.g. terragrunt, lambda…',
+    filter: 'Filter by topic',
+    all: 'all',
+    empty: 'No matching article. Try another word.',
+    seo: 'Technical articles: Java, Spring Boot, AWS, Kubernetes, Terragrunt.',
+  },
+};
 
 @Component({
   selector: 'app-articles',
-  imports: [RouterLink],
+  imports: [RouterLink, LocalizePipe],
   template: `
     <section class="container page-head head-row">
       <div>
         <p class="mono accent">$ cat ~/blog/*.md</p>
         <h1 class="display">Articles</h1>
-        <p class="lead">Ce que j'apprends en mission, écrit pour qu'on n'ait pas à le réapprendre.</p>
+        <p class="lead">{{ t().lead }}</p>
       </div>
       <div class="search">
-        <label for="search" class="eyebrow">Rechercher</label>
-        <input id="search" type="search" class="input" placeholder="ex. terragrunt, lambda…"
+        <label for="search" class="eyebrow">{{ t().search }}</label>
+        <input id="search" type="search" class="input" [placeholder]="t().placeholder"
                [value]="query()" (input)="query.set($any($event.target).value)" />
       </div>
     </section>
 
-    <section class="container" aria-label="Filtrer par sujet">
+    <section class="container" [attr.aria-label]="t().filter">
       <div class="chips">
         @for (tag of tags; track tag) {
           <button type="button" class="chip" [class.chip--active]="selected() === tag"
-                  [attr.aria-pressed]="selected() === tag" (click)="selected.set(tag)">{{ tag }}</button>
+                  [attr.aria-pressed]="selected() === tag" (click)="selected.set(tag)">{{ tag === ALL ? t().all : tag }}</button>
         }
       </div>
     </section>
@@ -33,7 +55,7 @@ import { SeoService } from '../shared/seo.service';
       <ul class="post-list" aria-live="polite">
         @for (a of filtered(); track a.slug) {
           <li>
-            <a class="post" [routerLink]="['/articles', a.slug]">
+            <a class="post" [routerLink]="('/articles/' + a.slug) | l">
               <span class="post__date mono muted small">{{ day(a.publishedAt) }}</span>
               <span class="post__body">
                 <span class="h3">{{ a.title }}</span>
@@ -43,7 +65,7 @@ import { SeoService } from '../shared/seo.service';
             </a>
           </li>
         } @empty {
-          <li class="muted mono">Aucun article ne correspond. Essayez un autre mot.</li>
+          <li class="muted mono">{{ t().empty }}</li>
         }
       </ul>
     </section>
@@ -61,10 +83,12 @@ import { SeoService } from '../shared/seo.service';
   `,
 })
 export class Articles {
-  protected readonly ALL = 'tous';
+  protected readonly ALL = '__all__';
   private readonly content = inject(ContentService);
+  private readonly i18n = inject(I18n);
+  protected readonly t = computed(() => COPY[this.i18n.lang()]);
 
-  protected readonly day = formatDay;
+  protected readonly day = (v: string) => formatDay(v, this.i18n.lang());
   protected readonly tags = [this.ALL, ...this.content.articleTags()];
   protected readonly selected = signal(this.ALL);
   protected readonly query = signal('');
@@ -80,6 +104,6 @@ export class Articles {
   });
 
   constructor() {
-    inject(SeoService).set('Articles', 'Articles techniques : Java, Spring Boot, AWS, Kubernetes, Terragrunt.');
+    inject(SeoService).set('Articles', this.t().seo);
   }
 }

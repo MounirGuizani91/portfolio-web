@@ -1,16 +1,22 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { I18n, LocalizePipe } from '../i18n/i18n';
+
+const COPY = {
+  fr: { stack: 'Angular prérendu · CloudFront · Spring Boot natif sur Lambda', archi: "voir l'architecture" },
+  en: { stack: 'Prerendered Angular · CloudFront · native Spring Boot on Lambda', archi: 'see the architecture' },
+};
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink],
+  imports: [RouterLink, LocalizePipe],
   template: `
     <footer class="site-footer">
       <div class="container footer">
         <span>© {{ year }} Mounir Guizani</span>
         <span>
-          Angular prérendu · CloudFront · Spring Boot natif sur Lambda ·
-          <a routerLink="/projets/portfolio-serverless">voir l'architecture</a>
+          {{ t().stack }} ·
+          <a [routerLink]="'/projets/portfolio-serverless' | l">{{ t().archi }}</a>
         </span>
       </div>
     </footer>
@@ -22,4 +28,6 @@ import { RouterLink } from '@angular/router';
 })
 export class Footer {
   protected readonly year = new Date().getFullYear();
+  private readonly i18n = inject(I18n);
+  protected readonly t = computed(() => COPY[this.i18n.lang()]);
 }

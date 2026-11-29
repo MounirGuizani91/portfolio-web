@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import {
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   afterNextRender,
@@ -11,6 +12,54 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { ContentService } from '../content/content.service';
+import { I18n } from '../i18n/i18n';
+
+const COPY = {
+  fr: {
+    welcome: 'Bienvenue. Tapez "help" pour la liste des commandes.',
+    close: 'Fermer le terminal',
+    input: 'Commande (tapez help)',
+    help: [
+      'whoami               qui je suis',
+      'kubectl get skills   mes compétences',
+      'ls missions          mes missions',
+      'ls articles          mes articles',
+      'cd <page>            aller à une page (missions, projets, articles, contact)',
+      'cat contact.txt      me contacter',
+      'lang en              read in English',
+      'clear                effacer',
+      'exit                 fermer',
+    ],
+    whoami: 'mounir · ingénieur full stack senior · java · angular · aws\n// 10 ans : banque, refinancement, titrisation, assurance\n// aime : le code testé, les archis propres, les pipelines verts',
+    empty: '(vide)',
+    notFound: (p: string) => `cd: ${p}: page introuvable`,
+    contact: 'Formulaire : /contact\nE-mail     : mounirguizani91@gmail.com\nGitHub     : github.com/MounirGuizani91',
+    sudo: "Bien essayé. Mais pour avoir les droits, il faudra m'embaucher.",
+    unknown: (c: string) => `${c}: commande introuvable. Tapez "help".`,
+  },
+  en: {
+    welcome: 'Welcome. Type "help" to list the commands.',
+    close: 'Close the terminal',
+    input: 'Command (type help)',
+    help: [
+      'whoami               who I am',
+      'kubectl get skills   my skills',
+      'ls missions          my missions',
+      'ls articles          my articles',
+      'cd <page>            go to a page (missions, projets, articles, contact)',
+      'cat contact.txt      contact me',
+      'lang fr              lire en français',
+      'clear                clear the screen',
+      'exit                 close',
+    ],
+    whoami: 'mounir · senior full stack engineer · java · angular · aws\n// 10 years: banking, refinancing, securitisation, insurance\n// likes: tested code, clean architectures, green pipelines',
+    empty: '(empty)',
+    notFound: (p: string) => `cd: ${p}: no such page`,
+    contact: 'Form   : /en/contact\nEmail  : mounirguizani91@gmail.com\nGitHub : github.com/MounirGuizani91',
+    sudo: "Nice try. To get root access, you'll have to hire me.",
+    unknown: (c: string) => `${c}: command not found. Type "help".`,
+  },
+};
 
 interface Line {
   kind: 'input' | 'output';
@@ -30,7 +79,7 @@ interface Line {
     <div class="terminal" role="dialog" aria-modal="true" aria-label="Terminal">
       <div class="terminal__bar">
         <span class="mono muted">mounir&#64;portfolio: ~</span>
-        <button type="button" class="terminal__close" #close (click)="closed.emit()" aria-label="Fermer le terminal">✕</button>
+        <button type="button" class="terminal__close" #close (click)="closed.emit()" [attr.aria-label]="t().close">✕</button>
       </div>
       <div class="terminal__body" #body>
         @for (line of lines(); track $index) {
@@ -39,7 +88,7 @@ interface Line {
         <form class="terminal__prompt" (submit)="run($event)">
           <label for="terminal-input" class="accent mono" aria-hidden="true">$</label>
           <input id="terminal-input" #input class="mono" autocomplete="off" spellcheck="false"
-                 aria-label="Commande (tapez help)"
+                 [attr.aria-label]="t().input"
                  [value]="command()" (input)="command.set(input.value)" />
         </form>
       </div>
@@ -61,6 +110,8 @@ export class Terminal {
   readonly closed = output<void>();
 
   private readonly content = inject(ContentService);
+  private readonly i18n = inject(I18n);
+  protected readonly t = computed(() => COPY[this.i18n.lang()]);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
@@ -68,9 +119,7 @@ export class Terminal {
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
 
   protected readonly command = signal('');
-  protected readonly lines = signal<Line[]>([
-    { kind: 'output', text: 'Bienvenue. Tapez "help" pour la liste des commandes.' },
-  ]);
+  protected readonly lines = signal<Line[]>([{ kind: 'output', text: this.t().welcome }]);
 
   constructor() {
     // Le terminal n'est affiché que dans le navigateur (Ctrl+K ou bouton) :
@@ -120,41 +169,40 @@ export class Terminal {
     const [cmd, ...args] = raw.split(/\s+/);
     switch (cmd) {
       case 'help':
-        return [
-          'whoami               qui je suis',
-          'kubectl get skills   mes compétences',
-          'ls missions          mes missions',
-          'ls articles          mes articles',
-          'cd <page>            aller à une page (missions, projets, articles, contact)',
-          'cat contact.txt      me contacter',
-          'clear                effacer',
-          'exit                 fermer',
-        ].join('\n');
+        return this.t().help.join('\n');
       case 'whoami':
-        return 'mounir · ingénieur full stack senior · java · angular · aws\n// 10 ans : banque, refinancement, titrisation, assurance\n// aime : le code testé, les archis propres, les pipelines verts';
+        return this.t().whoami;
       case 'kubectl':
         return this.skills();
       case 'ls':
         if (args[0] === 'articles') {
-          return this.content.articles.map((a) => `${a.publishedAt}  ${a.slug}`).join('\n') || '(vide)';
+          return this.content.articles.map((a) => `${a.publishedAt}  ${a.slug}`).join('\n') || this.t().empty;
         }
-        return this.content.missions.map((m) => `${m.startDate}  ${m.slug}`).join('\n') || '(vide)';
+        return this.content.missions.map((m) => `${m.startDate}  ${m.slug}`).join('\n') || this.t().empty;
       case 'cd': {
         const page = args[0] ?? '';
         if (['missions', 'articles', 'projets', 'contact', ''].includes(page)) {
-          void this.router.navigateByUrl('/' + page);
+          void this.router.navigateByUrl(this.i18n.link('/' + page));
           return null;
         }
-        return `cd: ${page}: page introuvable`;
+        return this.t().notFound(page);
       }
       case 'cat':
-        return 'Formulaire : /contact\nE-mail     : mounirguizani91@gmail.com\nGitHub     : github.com/MounirGuizani91';
+        return this.t().contact;
       case 'exit':
         return null;
       case 'sudo':
-        return "Bien essayé. Mais pour avoir les droits, il faudra m'embaucher.";
+        return this.t().sudo;
+      case 'lang': {
+        const lang = args[0] === 'en' ? 'en' : args[0] === 'fr' ? 'fr' : null;
+        if (!lang) {
+          return 'lang: fr | en';
+        }
+        void this.router.navigateByUrl(this.i18n.link(this.i18n.path(), lang));
+        return null;
+      }
       default:
-        return `${cmd}: commande introuvable. Tapez "help".`;
+        return this.t().unknown(cmd);
     }
   }
 

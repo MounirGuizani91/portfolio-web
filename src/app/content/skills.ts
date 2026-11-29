@@ -14,7 +14,7 @@ export interface SkillArea {
   readonly groups: readonly SkillGroup[];
 }
 
-export const SKILL_AREAS: readonly SkillArea[] = [
+export const SKILL_AREAS_FR: readonly SkillArea[] = [
   {
     id: 'java',
     label: 'Java',
@@ -73,13 +73,26 @@ export const SKILL_AREAS: readonly SkillArea[] = [
   {
     id: 'cloud',
     label: 'Cloud AWS',
-    kind: 'serverless · IaC',
+    kind: 'serverless · events',
     summary: 'Architectures serverless et event-driven sur AWS, entièrement décrites en infrastructure as code.',
     groups: [
       { name: 'Calcul', items: ['Lambda', 'Lambda Authorizer', 'ECS', 'EKS'] },
       { name: 'Orchestration et événements', items: ['Step Functions', 'EventBridge', 'SQS', 'SES'] },
       { name: 'Données et réseau', items: ['RDS Aurora', 'DynamoDB', 'S3', 'CloudFront', 'API Gateway'] },
-      { name: 'Exploitation et IaC', items: ['CloudWatch', 'Terraform', 'Terragrunt'] },
+      { name: 'Exploitation', items: ['CloudWatch', 'IAM', 'OIDC GitHub Actions'] },
+    ],
+  },
+  {
+    id: 'iac',
+    label: 'IaC',
+    kind: 'infra as code',
+    summary: "Toute l'infrastructure décrite en code, versionnée et déployée par pipeline : zéro clic dans la console.",
+    groups: [
+      { name: 'Outils', items: ['Terraform', 'Terragrunt'] },
+      {
+        name: 'Pratiques',
+        items: ['Modules réutilisables', 'State distant S3 + verrou', 'Environnements dev / prod', 'Détection de dérive', 'Plan en PR, apply validé'],
+      },
     ],
   },
   {
@@ -94,3 +107,60 @@ export const SKILL_AREAS: readonly SkillArea[] = [
     ],
   },
 ];
+
+// Version anglaise : mêmes technos, textes traduits
+const EN: Record<string, { label?: string; kind?: string; summary: string; groups: string[] }> = {
+  java: {
+    kind: 'backend · spring',
+    summary: 'My core expertise for ten years, from Java 7 to Java 25: microservices, high-volume batches and APIs.',
+    groups: ['Language', 'Spring ecosystem', 'Persistence and testing'],
+  },
+  front: {
+    summary: 'Modern Angular interfaces, from complex business forms to a prerendered site like this one.',
+    groups: ['Framework', 'Languages'],
+  },
+  devops: {
+    summary: 'From commit to production without a manual click: pipelines, images, orchestration.',
+    groups: ['CI/CD', 'Containers', 'Build and code'],
+  },
+  data: {
+    summary: 'The right storage for each need, from transactional relational to serverless key-value.',
+    groups: ['SQL', 'NoSQL', 'Messaging'],
+  },
+  cloud: {
+    summary: 'Serverless, event-driven architectures on AWS, fully described as infrastructure as code.',
+    groups: ['Compute', 'Orchestration and events', 'Data and networking', 'Operations'],
+  },
+  iac: {
+    summary: 'All the infrastructure described as code, versioned and deployed by pipeline: zero clicks in the console.',
+    groups: ['Tools', 'Practices'],
+  },
+  agile: {
+    summary: 'Developer and Scrum Master: I help teams ship often, cleanly and without heroics.',
+    groups: ['Methods', 'Role', 'Craftsmanship'],
+  },
+};
+
+const ITEMS_EN: Record<string, string> = {
+  'SSR / prérendu': 'SSR / prerendering',
+  'Modules réutilisables': 'Reusable modules',
+  'State distant S3 + verrou': 'Remote S3 state + locking',
+  'Environnements dev / prod': 'dev / prod environments',
+  'Détection de dérive': 'Drift detection',
+  'Plan en PR, apply validé': 'Plan on PR, approved apply',
+};
+
+export const SKILL_AREAS_EN: readonly SkillArea[] = SKILL_AREAS_FR.map((area) => {
+  const t = EN[area.id];
+  return {
+    ...area,
+    label: t.label ?? area.label,
+    kind: t.kind ?? area.kind,
+    summary: t.summary,
+    groups: area.groups.map((g, i) => ({
+      ...g,
+      name: t.groups[i] ?? g.name,
+      items: g.items.map((item) => ITEMS_EN[item] ?? item),
+    })),
+  };
+});

@@ -4,7 +4,7 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-tag-list',
   template: `
-    <ul class="tags" aria-label="Technologies">
+    <ul class="tags" [attr.aria-label]="label()">
       @for (tag of tags(); track tag) {
         <li class="tag">{{ tag }}</li>
       }
@@ -16,4 +16,5 @@ import { Component, input } from '@angular/core';
 })
 export class TagList {
   readonly tags = input<string[]>([]);
+  readonly label = input('Technologies');
 }

@@ -66,6 +66,7 @@ async function main() {
       env: process.env.DEPLOY_ENV ?? 'local',
       builtAt: new Date().toISOString(),
       repo: 'MounirGuizani91/portfolio-web',
+      siteUrl: (process.env.SITE_URL ?? '').replace(/\/$/, ''),
     })};\n`;
   await writeFile(new URL('config.generated.ts', OUT_DIR), config, 'utf8');
 

@@ -15,7 +15,8 @@ function slugExists(collection: 'missions' | 'projects' | 'articles'): CanMatchF
 }
 
 // Chargement à la demande : chaque page est un petit fichier JS séparé.
-export const routes: Routes = [
+// Les mêmes pages existent en français (/) et en anglais (/en/...).
+const pages: Routes = [
   { path: '', loadComponent: () => import('./pages/home').then((m) => m.Home) },
   { path: 'missions', loadComponent: () => import('./pages/missions').then((m) => m.Missions) },
   {
@@ -36,6 +37,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/article-detail').then((m) => m.ArticleDetail),
   },
   { path: 'contact', loadComponent: () => import('./pages/contact').then((m) => m.Contact) },
+];
+
+export const routes: Routes = [
+  { path: 'en', children: [...pages, { path: '**', loadComponent: () => import('./pages/not-found').then((m) => m.NotFound) }] },
+  ...pages,
   // Back-office (non référencé, protégé par la clé d'administration de l'API)
   { path: 'admin', loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes) },
   // Page 404 prérendue : CloudFront la renvoie pour toute URL inconnue
