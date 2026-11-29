@@ -1,14 +1,19 @@
 import { Component, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { LiveStatus } from '../shared/live-status';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, LiveStatus],
   template: `
     <header class="site-header">
       <nav class="container nav" aria-label="Navigation principale">
-        <a routerLink="/" class="logo" aria-label="Accueil">mg<span class="accent">.</span></a>
+        <div class="brand">
+          <a routerLink="/" class="logo" aria-label="Accueil">mg<span class="accent">.</span></a>
+          <app-live-status />
+        </div>
         <div class="nav__links">
+          <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Accueil</a>
           <a routerLink="/missions" routerLinkActive="is-active" ariaCurrentWhenActive="page">Missions</a>
           <a routerLink="/projets" routerLinkActive="is-active" ariaCurrentWhenActive="page">Projets</a>
           <a routerLink="/articles" routerLinkActive="is-active" ariaCurrentWhenActive="page">Articles</a>
@@ -21,6 +26,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   styles: `
     .site-header { border-bottom: 1px solid var(--border); }
     .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
     .logo { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--text); text-decoration: none; }
     .nav__links { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px; }
     .nav__links > a:not(.btn) { color: var(--muted); text-decoration: none; }

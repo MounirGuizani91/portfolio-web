@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContentService, formatDay, formatMonth } from '../content/content.service';
+import { SKILL_AREAS, SkillArea } from '../content/skills';
 import { SeoService } from '../shared/seo.service';
 import { TagList } from '../shared/tag-list';
 
@@ -28,27 +29,53 @@ import { TagList } from '../shared/tag-list';
         </div>
       </div>
 
-      <div class="graph" role="img"
-           aria-label="Carte de compétences : Java et Spring, Angular, Kubernetes, bases SQL et NoSQL, AWS et Terragrunt, Lambda et Step Functions">
-        @for (link of links; track $index) {
-          <span class="graph__link" aria-hidden="true"
-                [style.left.px]="link.x" [style.top.px]="link.y" [style.width.px]="link.w" [style.height.px]="link.h"></span>
-        }
-        <span class="graph__packet graph__packet--h" aria-hidden="true" style="left: 142px; top: 227px"></span>
-        <span class="graph__packet graph__packet--h graph__packet--alt" aria-hidden="true" style="left: 362px; top: 227px"></span>
-        <span class="graph__packet graph__packet--v graph__packet--alt" aria-hidden="true" style="left: 237px; top: 72px"></span>
-        <span class="graph__packet graph__packet--v" aria-hidden="true" style="left: 317px; top: 274px"></span>
+      <div class="skills">
+        <div class="graph">
+          @for (link of links; track $index) {
+            <span class="graph__link" aria-hidden="true" [class.graph__link--active]="link.area === active().id"
+                  [style.left.px]="link.x" [style.top.px]="link.y" [style.width.px]="link.w" [style.height.px]="link.h"></span>
+          }
+          <span class="graph__packet graph__packet--h" aria-hidden="true" style="left: 142px; top: 207px"></span>
+          <span class="graph__packet graph__packet--h graph__packet--alt" aria-hidden="true" style="left: 362px; top: 207px"></span>
+          <span class="graph__packet graph__packet--v graph__packet--alt" aria-hidden="true" style="left: 237px; top: 52px"></span>
+          <span class="graph__packet graph__packet--v" aria-hidden="true" style="left: 317px; top: 254px"></span>
 
-        <div class="graph__center">
-          <strong>Mounir</strong>
-          <span class="mono">status: Running</span>
-        </div>
-        @for (node of nodes; track node.label) {
-          <div class="graph__node" [style.left.px]="node.x" [style.top.px]="node.y" [style.width.px]="node.w">
-            <strong>{{ node.label }}</strong>
-            <span class="mono muted">{{ node.kind }}</span>
+          <div class="graph__center">
+            <strong>Mounir</strong>
+            <span class="mono">status: Running</span>
           </div>
-        }
+          @for (node of nodes; track node.area.id) {
+            <button type="button" class="graph__node" [class.graph__node--active]="node.area.id === active().id"
+                    [attr.aria-pressed]="node.area.id === active().id" aria-controls="skill-panel"
+                    [style.left.px]="node.x" [style.top.px]="node.y" [style.width.px]="node.w"
+                    (click)="select(node.area.id)">
+              <strong>{{ node.area.label }}</strong>
+              <span class="mono">{{ node.area.kind }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="skills__tabs" role="group" aria-label="Choisir une rubrique">
+          @for (area of areas; track area.id) {
+            <button type="button" class="chip" [class.chip--active]="area.id === active().id"
+                    [attr.aria-pressed]="area.id === active().id" (click)="select(area.id)">{{ area.label }}</button>
+          }
+        </div>
+
+        <div id="skill-panel" class="panel" aria-live="polite">
+          <p class="mono small panel__cmd"><span class="accent">$</span> mounir describe {{ active().id }}</p>
+          <p class="panel__summary">{{ active().summary }}</p>
+          @for (group of active().groups; track group.name) {
+            <div class="panel__group">
+              <p class="eyebrow">{{ group.name }}</p>
+              <ul class="panel__items">
+                @for (item of group.items; track item) {
+                  <li class="mono">{{ item }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
       </div>
     </section>
 
@@ -117,19 +144,34 @@ import { TagList } from '../shared/tag-list';
     .actions { display: flex; flex-wrap: wrap; gap: 12px; }
     .cursor { animation: blink 1s steps(1) infinite; }
 
-    .graph { position: relative; width: 560px; height: 460px; flex-shrink: 0; max-width: 100%; }
-    .graph__link { position: absolute; background: var(--border-strong); }
-    .graph__center { position: absolute; left: 200px; top: 190px; width: 160px; height: 80px; border-radius: 14px; background: var(--accent); color: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; animation: ring 2.4s ease-out infinite; }
+    .skills { width: 560px; max-width: 100%; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
+    .graph { position: relative; width: 560px; height: 420px; max-width: 100%; }
+    .graph__link { position: absolute; background: var(--border-strong); transition: background 0.2s; }
+    .graph__link--active { background: var(--accent); }
+    .graph__center { position: absolute; left: 200px; top: 170px; width: 160px; height: 80px; border-radius: 14px; background: var(--accent); color: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; animation: ring 2.4s ease-out infinite; }
     .graph__center strong { font-family: var(--font-display); font-size: 20px; }
     .graph__center span { font-size: 12px; }
-    .graph__node { position: absolute; height: 56px; box-sizing: border-box; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 10px; display: flex; flex-direction: column; justify-content: center; padding: 0 14px; }
+    .graph__node { position: absolute; height: 56px; box-sizing: border-box; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); border-radius: 10px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 14px; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
+    .graph__node:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .graph__node:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .graph__node--active { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(182 243 92 / 0.15); }
     .graph__node strong { font-size: 15px; }
-    .graph__node span { font-size: 11px; }
+    .graph__node span { font-size: 11px; color: var(--muted); }
+    .graph__node--active span { color: var(--accent); }
+
+    .skills__tabs { display: none; flex-wrap: wrap; gap: 8px; }
+    .panel { border: 1px solid var(--border-strong); background: var(--surface); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-height: 236px; box-sizing: border-box; }
+    .panel__cmd { margin: 0; color: var(--muted); }
+    .panel__summary { margin: 0; color: var(--text); }
+    .panel__group { display: flex; flex-direction: column; gap: 6px; }
+    .panel__group .eyebrow { margin: 0; }
+    .panel__items { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .panel__items li { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text); animation: pop 0.25s ease-out both; }
     .graph__packet { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
     .graph__packet--alt { background: var(--accent-2); }
     .graph__packet--h { animation: packet-h 2.6s linear infinite; }
     .graph__packet--v { animation: packet-v 3.2s linear infinite; }
-    @media (max-width: 640px) { .graph { display: none; } }
+    @media (max-width: 640px) { .graph { display: none; } .skills__tabs { display: flex; } }
 
     .strip { border-block: 1px solid var(--border); background: var(--bg-raised); }
     .strip__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; padding-block: 28px; }
@@ -143,11 +185,12 @@ import { TagList } from '../shared/tag-list';
 
     .cta { display: flex; flex-direction: column; gap: 28px; }
 
+    @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
     @keyframes blink { 50% { opacity: 0; } }
     @keyframes ring { 0% { box-shadow: 0 0 0 0 rgb(182 243 92 / 0.45); } 100% { box-shadow: 0 0 0 18px rgb(182 243 92 / 0); } }
     @keyframes packet-h { 0% { transform: translateX(0); opacity: 0; } 15%, 85% { opacity: 1; } 100% { transform: translateX(52px); opacity: 0; } }
     @keyframes packet-v { 0% { transform: translateY(0); opacity: 0; } 15%, 85% { opacity: 1; } 100% { transform: translateY(110px); opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .cursor, .graph__center, .graph__packet { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .cursor, .graph__center, .graph__packet, .panel__items li { animation: none; } }
   `,
 })
 export class Home {
@@ -155,27 +198,39 @@ export class Home {
   protected readonly month = formatMonth;
   protected readonly day = formatDay;
 
+  protected readonly areas = SKILL_AREAS;
+  private readonly selected = signal(SKILL_AREAS[0].id);
+  protected readonly active = computed(() => SKILL_AREAS.find((a) => a.id === this.selected()) ?? SKILL_AREAS[0]);
+
+  private static area(id: string): SkillArea {
+    return SKILL_AREAS.find((a) => a.id === id)!;
+  }
+
   protected readonly nodes = [
-    { label: 'Java · Spring', kind: 'backend', x: 20, y: 40, w: 150 },
-    { label: 'Angular', kind: 'frontend', x: 390, y: 40, w: 150 },
-    { label: 'Kubernetes', kind: 'orchestration', x: 0, y: 202, w: 140 },
-    { label: 'SQL · NoSQL', kind: 'data', x: 420, y: 202, w: 140 },
-    { label: 'AWS · Terragrunt', kind: 'cloud & IaC', x: 20, y: 364, w: 150 },
-    { label: 'Step Functions', kind: 'serverless', x: 390, y: 364, w: 150 },
+    { area: Home.area('java'), x: 20, y: 20, w: 150 },
+    { area: Home.area('front'), x: 390, y: 20, w: 150 },
+    { area: Home.area('devops'), x: 0, y: 182, w: 140 },
+    { area: Home.area('data'), x: 420, y: 182, w: 140 },
+    { area: Home.area('cloud'), x: 20, y: 344, w: 150 },
+    { area: Home.area('agile'), x: 390, y: 344, w: 150 },
   ];
 
   protected readonly links = [
-    { x: 140, y: 230, w: 60, h: 1 },
-    { x: 360, y: 230, w: 60, h: 1 },
-    { x: 240, y: 68, w: 1, h: 122 },
-    { x: 170, y: 68, w: 70, h: 1 },
-    { x: 320, y: 68, w: 1, h: 122 },
-    { x: 320, y: 68, w: 70, h: 1 },
-    { x: 240, y: 270, w: 1, h: 122 },
-    { x: 170, y: 392, w: 70, h: 1 },
-    { x: 320, y: 270, w: 1, h: 122 },
-    { x: 320, y: 392, w: 70, h: 1 },
+    { area: 'devops', x: 140, y: 210, w: 60, h: 1 },
+    { area: 'data', x: 360, y: 210, w: 60, h: 1 },
+    { area: 'java', x: 240, y: 48, w: 1, h: 122 },
+    { area: 'java', x: 170, y: 48, w: 70, h: 1 },
+    { area: 'front', x: 320, y: 48, w: 1, h: 122 },
+    { area: 'front', x: 320, y: 48, w: 70, h: 1 },
+    { area: 'cloud', x: 240, y: 250, w: 1, h: 122 },
+    { area: 'cloud', x: 170, y: 372, w: 70, h: 1 },
+    { area: 'agile', x: 320, y: 250, w: 1, h: 122 },
+    { area: 'agile', x: 320, y: 372, w: 70, h: 1 },
   ];
+
+  protected select(id: string): void {
+    this.selected.set(id);
+  }
 
   constructor() {
     inject(SeoService).set(

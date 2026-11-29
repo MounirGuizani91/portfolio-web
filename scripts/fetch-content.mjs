@@ -59,7 +59,14 @@ async function main() {
 
   const config =
     '// Fichier généré par scripts/fetch-content.mjs : ne pas modifier à la main.\n' +
-    `export const API_URL = ${JSON.stringify(API_URL)};\n`;
+    `export const API_URL = ${JSON.stringify(API_URL)};\n` +
+    // Infos de build affichées dans le statut live du site (en-tête)
+    `export const BUILD = ${JSON.stringify({
+      sha: (process.env.GITHUB_SHA ?? 'local').slice(0, 7),
+      env: process.env.DEPLOY_ENV ?? 'local',
+      builtAt: new Date().toISOString(),
+      repo: 'MounirGuizani91/portfolio-web',
+    })};\n`;
   await writeFile(new URL('config.generated.ts', OUT_DIR), config, 'utf8');
 
   console.log(`${missions.length} missions, ${projects.length} projets, ${articles.length} articles.`);

@@ -34,6 +34,7 @@ jobs:
         run: npm run fetch-content
         env:
           API_URL: ${{ vars.API_URL }}
+          DEPLOY_ENV: dev
 
       - name: Build avec prérendu
         run: npm run build
@@ -91,6 +92,7 @@ jobs:
         run: npm run fetch-content
         env:
           API_URL: ${{ vars.API_URL }}
+          DEPLOY_ENV: prod
 
       - name: Build avec prérendu
         run: npm run build

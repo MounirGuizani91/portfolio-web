@@ -49,8 +49,10 @@ import { SeoService } from '../shared/seo.service';
     </section>
   `,
   styles: `
-    .head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; }
-    .search { flex: 0 1 360px; display: flex; flex-direction: column; gap: 6px; }
+    .head-row { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; }
+    .head-row > div:first-child { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    .search { flex: 0 1 320px; display: flex; flex-direction: column; gap: 6px; }
+    .chips { margin-bottom: 24px; }
     .post-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
     .post { display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 24px 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
     .post:hover .h3 { color: var(--accent); }
