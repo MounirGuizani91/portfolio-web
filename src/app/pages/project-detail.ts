@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ContentService, formatMonth } from '../content/content.service';
 import { Mission } from '../content/models';
 import { I18n, LocalizePipe } from '../i18n/i18n';
-import { ArchitectureDiagram } from '../shared/architecture-diagram';
+import { ArchitectureDiagram, DIAGRAMS } from '../shared/architecture-diagram';
 import { SeoService } from '../shared/seo.service';
 import { TagList } from '../shared/tag-list';
 import { NotFound } from './not-found';
@@ -12,9 +12,6 @@ const COPY = {
   fr: { projects: 'projets', code: 'Code sur GitHub', demo: 'Démo', related: 'Lié à mes missions' },
   en: { projects: 'projects', code: 'Code on GitHub', demo: 'Demo', related: 'Related missions' },
 };
-
-/** Projets qui ont un schéma d'architecture détaillé */
-const WITH_DIAGRAM = new Set(['portfolio-serverless']);
 
 @Component({
   selector: 'app-project-detail',
@@ -33,7 +30,7 @@ const WITH_DIAGRAM = new Set(['portfolio-serverless']);
       </section>
       @if (diagram()) {
         <section class="container diagram">
-          <app-architecture-diagram />
+          <app-architecture-diagram [slug]="p.slug" />
         </section>
       }
       <section class="container two-cols">
@@ -72,7 +69,7 @@ export class ProjectDetail {
   protected readonly month = (v?: string | null) => formatMonth(v, this.i18n.lang());
 
   protected readonly project = computed(() => this.content.project(this.slug()));
-  protected readonly diagram = computed(() => WITH_DIAGRAM.has(this.slug()));
+  protected readonly diagram = computed(() => this.slug() in DIAGRAMS);
   protected readonly missions = computed(() =>
     (this.project()?.relatedMissions ?? []).map((s) => this.content.mission(s)).filter((m): m is Mission => !!m),
   );

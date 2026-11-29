@@ -83,6 +83,18 @@ export const SKILL_AREAS_FR: readonly SkillArea[] = [
     ],
   },
   {
+    id: 'craft',
+    label: 'Craft',
+    kind: 'tdd · bdd · ddd',
+    summary:
+      "Software craftsmanship : du code qui se lit, se teste et se change sans peur. Les tests guident la conception, le métier guide le modèle.",
+    groups: [
+      { name: 'Piloter par les tests', items: ['TDD', 'BDD', 'Gherkin', 'Cucumber', 'JUnit', 'Mockito'] },
+      { name: 'Concevoir', items: ['DDD', 'Clean Architecture', 'Design Patterns', 'SOLID'] },
+      { name: 'Entretenir', items: ['Refactoring', 'Revue de code', 'Code legacy'] },
+    ],
+  },
+  {
     id: 'iac',
     label: 'IaC',
     kind: 'infra as code',
@@ -103,7 +115,7 @@ export const SKILL_AREAS_FR: readonly SkillArea[] = [
     groups: [
       { name: 'Méthodes', items: ['SAFe', 'Scrum', 'Kanban'] },
       { name: 'Rôle', items: ['Scrum Master'] },
-      { name: 'Craftsmanship', items: ['TDD', 'BDD', 'DDD', 'Design Patterns'] },
+      { name: 'Cérémonies', items: ['Daily', 'Refinement', 'Planning Poker', 'Sprint Review', 'Rétrospective'] },
     ],
   },
 ];
@@ -131,13 +143,17 @@ const EN: Record<string, { label?: string; kind?: string; summary: string; group
     summary: 'Serverless, event-driven architectures on AWS, fully described as infrastructure as code.',
     groups: ['Compute', 'Orchestration and events', 'Data and networking', 'Operations'],
   },
+  craft: {
+    summary: 'Software craftsmanship: code that reads well, is tested and can change without fear. Tests drive the design, the business drives the model.',
+    groups: ['Test-driven', 'Design', 'Maintain'],
+  },
   iac: {
     summary: 'All the infrastructure described as code, versioned and deployed by pipeline: zero clicks in the console.',
     groups: ['Tools', 'Practices'],
   },
   agile: {
     summary: 'Developer and Scrum Master: I help teams ship often, cleanly and without heroics.',
-    groups: ['Methods', 'Role', 'Craftsmanship'],
+    groups: ['Methods', 'Role', 'Ceremonies'],
   },
 };
 
@@ -148,6 +164,9 @@ const ITEMS_EN: Record<string, string> = {
   'Environnements dev / prod': 'dev / prod environments',
   'Détection de dérive': 'Drift detection',
   'Plan en PR, apply validé': 'Plan on PR, approved apply',
+  'Rétrospective': 'Retrospective',
+  'Revue de code': 'Code review',
+  'Code legacy': 'Legacy code',
 };
 
 export const SKILL_AREAS_EN: readonly SkillArea[] = SKILL_AREAS_FR.map((area) => {

@@ -75,10 +75,10 @@ const COPY = {
             <span class="graph__link" aria-hidden="true" [class.graph__link--active]="link.area === active().id"
                   [style.left.px]="link.x" [style.top.px]="link.y" [style.width.px]="link.w" [style.height.px]="link.h"></span>
           }
-          <span class="graph__packet graph__packet--h" aria-hidden="true" style="left: 142px; top: 207px"></span>
-          <span class="graph__packet graph__packet--h graph__packet--alt" aria-hidden="true" style="left: 362px; top: 207px"></span>
-          <span class="graph__packet graph__packet--v graph__packet--alt" aria-hidden="true" style="left: 237px; top: 52px"></span>
-          <span class="graph__packet graph__packet--v" aria-hidden="true" style="left: 317px; top: 254px"></span>
+          <span class="graph__packet graph__packet--h" aria-hidden="true" style="left: 142px; top: 303px"></span>
+          <span class="graph__packet graph__packet--h graph__packet--alt" aria-hidden="true" style="left: 362px; top: 303px"></span>
+          <span class="graph__packet graph__packet--v graph__packet--alt" aria-hidden="true" style="left: 237px; top: 148px"></span>
+          <span class="graph__packet graph__packet--v" aria-hidden="true" style="left: 317px; top: 350px"></span>
 
           <div class="graph__center">
             <strong>Mounir</strong>
@@ -186,10 +186,10 @@ const COPY = {
     .cursor { animation: blink 1s steps(1) infinite; }
 
     .skills { width: 560px; max-width: 100%; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
-    .graph { position: relative; width: 560px; height: 500px; max-width: 100%; }
+    .graph { position: relative; width: 560px; height: 596px; max-width: 100%; }
     .graph__link { position: absolute; background: var(--border-strong); transition: background 0.2s; }
     .graph__link--active { background: var(--accent); }
-    .graph__center { position: absolute; left: 200px; top: 170px; width: 160px; height: 80px; border-radius: 14px; background: var(--accent); color: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; animation: ring 2.4s ease-out infinite; }
+    .graph__center { position: absolute; left: 200px; top: 266px; width: 160px; height: 80px; border-radius: 14px; background: var(--accent); color: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; animation: ring 2.4s ease-out infinite; }
     .graph__center strong { font-family: var(--font-display); font-size: 20px; }
     .graph__center span { font-size: 12px; }
     .graph__node { position: absolute; height: 56px; box-sizing: border-box; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); border-radius: 10px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 14px; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
@@ -248,13 +248,14 @@ export class Home {
   protected readonly active = computed(() => this.areas().find((a) => a.id === this.selected()) ?? this.areas()[0]);
 
   private static readonly layout = [
-    { id: 'java', x: 20, y: 20, w: 150 },
-    { id: 'front', x: 390, y: 20, w: 150 },
-    { id: 'devops', x: 0, y: 182, w: 140 },
-    { id: 'data', x: 420, y: 182, w: 140 },
-    { id: 'cloud', x: 20, y: 344, w: 150 },
-    { id: 'agile', x: 390, y: 344, w: 150 },
-    { id: 'iac', x: 205, y: 436, w: 150 },
+    { id: 'java', x: 20, y: 116, w: 150 },
+    { id: 'front', x: 390, y: 116, w: 150 },
+    { id: 'devops', x: 0, y: 278, w: 140 },
+    { id: 'data', x: 420, y: 278, w: 140 },
+    { id: 'cloud', x: 20, y: 440, w: 150 },
+    { id: 'agile', x: 390, y: 440, w: 150 },
+    { id: 'iac', x: 205, y: 532, w: 150 },
+    { id: 'craft', x: 205, y: 20, w: 150 },
   ];
 
   protected readonly nodes = computed(() =>
@@ -262,17 +263,18 @@ export class Home {
   );
 
   protected readonly links = [
-    { area: 'devops', x: 140, y: 210, w: 60, h: 1 },
-    { area: 'data', x: 360, y: 210, w: 60, h: 1 },
-    { area: 'java', x: 240, y: 48, w: 1, h: 122 },
-    { area: 'java', x: 170, y: 48, w: 70, h: 1 },
-    { area: 'front', x: 320, y: 48, w: 1, h: 122 },
-    { area: 'front', x: 320, y: 48, w: 70, h: 1 },
-    { area: 'cloud', x: 240, y: 250, w: 1, h: 122 },
-    { area: 'cloud', x: 170, y: 372, w: 70, h: 1 },
-    { area: 'agile', x: 320, y: 250, w: 1, h: 122 },
-    { area: 'agile', x: 320, y: 372, w: 70, h: 1 },
-    { area: 'iac', x: 280, y: 250, w: 1, h: 186 },
+    { area: 'devops', x: 140, y: 306, w: 60, h: 1 },
+    { area: 'data', x: 360, y: 306, w: 60, h: 1 },
+    { area: 'java', x: 240, y: 144, w: 1, h: 122 },
+    { area: 'java', x: 170, y: 144, w: 70, h: 1 },
+    { area: 'front', x: 320, y: 144, w: 1, h: 122 },
+    { area: 'front', x: 320, y: 144, w: 70, h: 1 },
+    { area: 'cloud', x: 240, y: 346, w: 1, h: 122 },
+    { area: 'cloud', x: 170, y: 468, w: 70, h: 1 },
+    { area: 'agile', x: 320, y: 346, w: 1, h: 122 },
+    { area: 'agile', x: 320, y: 468, w: 70, h: 1 },
+    { area: 'iac', x: 280, y: 346, w: 1, h: 186 },
+    { area: 'craft', x: 280, y: 76, w: 1, h: 190 },
   ];
 
   protected select(id: string): void {

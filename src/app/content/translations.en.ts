@@ -171,6 +171,31 @@ export const PROJECTS_EN: Record<string, ProjectEn> = {
   },
 };
 
+PROJECTS_EN['tweetalytics'] = {
+  title: 'Tweetalytics: periodic analysis of the public Twitter stream, on AWS',
+  summary:
+    'Academic project (Polytech Nice Sophia): a cloud-native application that periodically analyses the public Twitter stream, designed from day one to run on AWS Elastic Beanstalk.',
+  content:
+    'An application designed cloud native from the start: it collects the public Twitter stream, produces analyses at regular intervals and runs on Amazon Elastic Beanstalk, which handles deployment, scaling and monitoring.\n\n' +
+    '• Design of a cloud-native application, hosted on AWS through Elastic Beanstalk.\n' +
+    '• Collection of the public Twitter stream and periodic analysis jobs.\n' +
+    '• Java 7 development, build and packaging with Maven.\n' +
+    '• A first step into the AWS cloud back in 2015, long before the serverless architecture of this portfolio.',
+};
+
+PROJECTS_EN['knn-content-addressable-network'] = {
+  title: 'Distributed kNN over a Content Addressable Network (CAN)',
+  summary:
+    'Academic project (Polytech Nice Sophia): efficient k-nearest-neighbours computation over a structured peer-to-peer network, from the baseline implementation to the optimised algorithm and a benchmark on a computing grid.',
+  content:
+    'The k nearest neighbours (kNN) operation finds, for a given point, its k closest points in a set S. The kNN join is costly: for every point of a set R, all the points of S must be checked against a distance metric. To scale to large sets, the computation has to be distributed, on a cluster or in the cloud.\n\n' +
+    'Structured overlays based on distributed hash tables (Chord, Pastry, Kademlia, Cassandra, Content Addressable Network) spread data across peers by hashing and guarantee fast retrieval. The goal: an efficient kNN implementation over CAN (October 2015 – February 2016).\n\n' +
+    '• Step 1: a basic, non-optimised kNN over CAN, used as the baseline.\n' +
+    '• Step 2: an optimised algorithm that makes the best use of the CAN zone structure.\n' +
+    '• Step 3: a benchmark of the solution in a distributed setting, on a computing grid.\n' +
+    '• Java 7 development, testing with JUnit.',
+};
+
 export const ARTICLES_EN: Record<string, ArticleEn> = {
   'github-actions-aws-oidc-sub': {
     title: 'GitHub Actions and AWS with OIDC: why my AssumeRole was denied',
