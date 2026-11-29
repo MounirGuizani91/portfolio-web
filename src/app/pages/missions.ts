@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ContentService, formatDuration, formatMonth } from '../content/content.service';
 import { I18n, LocalizePipe } from '../i18n/i18n';
 import { SeoService } from '../shared/seo.service';
+import { ClientBadge } from '../shared/client-badge';
 import { TagList } from '../shared/tag-list';
 
 const COPY = {
@@ -40,7 +41,7 @@ const VISIBLE_TAGS = 6;
 
 @Component({
   selector: 'app-missions',
-  imports: [RouterLink, TagList, LocalizePipe],
+  imports: [RouterLink, TagList, LocalizePipe, ClientBadge],
   template: `
     <section class="container page-head">
       <p class="mono accent">$ ls ~/missions</p>
@@ -78,8 +79,13 @@ const VISIBLE_TAGS = 6;
                   <span class="mission__duration">{{ duration(m.startDate, m.endDate) }}</span>
                   @if (!m.endDate) { <span class="badge">● {{ t().ongoing }}</span> }
                 </div>
-                <h2 class="h3 mission__client">{{ m.client }}</h2>
-                <p class="mission__role"><span class="strong">{{ m.role }}</span>@if (m.sector) { <span class="muted"> · {{ m.sector }}</span> }</p>
+                <div class="mission__who">
+                  <app-client-badge [slug]="m.slug" [client]="m.client" [ongoing]="!m.endDate" />
+                  <div>
+                    <h2 class="h3 mission__client">{{ m.client }}</h2>
+                    <p class="mission__role"><span class="strong">{{ m.role }}</span>@if (m.sector) { <span class="muted"> · {{ m.sector }}</span> }</p>
+                  </div>
+                </div>
               </header>
 
               <div class="mission__body">
@@ -123,6 +129,7 @@ const VISIBLE_TAGS = 6;
     .mission__when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--muted); }
     .mission__duration { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-soft); }
     .badge { padding: 2px 8px; border-radius: 999px; background: rgb(182 243 92 / 0.12); color: var(--accent); }
+    .mission__who { display: flex; align-items: center; gap: 14px; }
     .mission__client { margin: 0; font-size: 24px; }
     .mission__role { margin: 0; }
     .mission__body { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-start; }

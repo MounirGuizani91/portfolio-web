@@ -330,6 +330,38 @@ a.card:hover {
   font-family: var(--font-mono);
   color: var(--text);
 }
+/* Tableaux des articles : défilement horizontal sur mobile plutôt qu'un débordement */
+.prose table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 24px;
+  font-size: 14px;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+.prose td {
+  color: var(--text-soft);
+}
+.prose ul,
+.prose ol {
+  color: var(--text-soft);
+  padding-left: 22px;
+}
+.prose li + li {
+  margin-top: 6px;
+}
 .prose blockquote {
   margin: 0 0 18px;
   padding: 16px 20px;

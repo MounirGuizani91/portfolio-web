@@ -4,6 +4,7 @@ import { ContentService, formatDuration, formatMonth } from '../content/content.
 import { Article, Project } from '../content/models';
 import { I18n, LocalizePipe } from '../i18n/i18n';
 import { SeoService } from '../shared/seo.service';
+import { ClientBadge } from '../shared/client-badge';
 import { TagList } from '../shared/tag-list';
 import { NotFound } from './not-found';
 
@@ -44,12 +45,15 @@ const COPY = {
 
 @Component({
   selector: 'app-mission-detail',
-  imports: [RouterLink, TagList, NotFound, LocalizePipe],
+  imports: [RouterLink, TagList, NotFound, LocalizePipe, ClientBadge],
   template: `
     @if (mission(); as m) {
       <section class="container page-head">
         <p class="mono muted small"><a [routerLink]="'/missions' | l" class="muted">{{ t().missions }}</a> / <span class="accent">{{ m.slug }}</span></p>
-        <h1 class="display title">{{ m.client }}</h1>
+        <div class="title-row">
+          <app-client-badge [slug]="m.slug" [client]="m.client" [ongoing]="!m.endDate" [size]="64" />
+          <h1 class="display title">{{ m.client }}</h1>
+        </div>
         <p class="lead">{{ m.summary }}</p>
         <dl class="facts">
           <div><dt>{{ t().client }}</dt><dd>{{ m.client }}@if (m.sector) { <span class="muted"> · {{ m.sector }}</span> }</dd></div>
@@ -119,7 +123,8 @@ const COPY = {
     }
   `,
   styles: `
-    .title { margin-bottom: 0; }
+    .title-row { display: flex; align-items: center; gap: 18px; }
+    .title { margin: 0; }
     .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin: 12px 0 0; width: 100%; }
     .facts div { background: var(--surface); padding: 18px 20px; }
     .facts dt { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; }

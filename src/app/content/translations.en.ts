@@ -249,3 +249,900 @@ steps:
 `,
   },
 };
+
+// Articles ajoutés le 29/11/2026
+ARTICLES_EN['tdd-ecrire-le-test-en-premier'] = {
+  title: "TDD: why writing the test before the code changes everything",
+  excerpt: "Red, green, refactor: a few-minute loop that improves design, makes refactoring safe and documents the code. Compared with tests written afterwards.",
+  html: `<p>Writing the test <strong>before</strong> the code feels counter-intuitive. After ten years of banking projects where a regression is expensive, it is nonetheless the practice that has saved me the most time. Here is why, without dogma.</p>
+<h2>The principle in 30 seconds</h2>
+<p>TDD (Test-Driven Development) is a short loop, repeated dozens of times a day:</p>
+<ol>
+<li><strong>Red</strong>: I write a small test describing the expected behaviour. It fails, since the code doesn't exist.</li>
+<li><strong>Green</strong>: I write the minimum code to make it pass.</li>
+<li><strong>Refactor</strong>: I clean up the code (and the test) while keeping everything green.</li>
+</ol>
+<p>Each loop takes a few minutes. The test is not an after-the-fact check: it is <strong>the specification</strong> the code must satisfy.</p>
+<h2>A concrete example</h2>
+<p>A simple business rule: an instant transfer costs €1, a standard transfer is free.</p>
+<pre><code class="language-java">class FeeCalculatorTest {
+
+    private final FeeCalculator calculator = new FeeCalculator();
+
+    @Test
+    void an_instant_transfer_costs_one_euro() {
+        var transfer = Transfer.instant(new BigDecimal(&quot;500&quot;));
+        assertEquals(new BigDecimal(&quot;1.00&quot;), calculator.feeFor(transfer));
+    }
+
+    @Test
+    void a_standard_transfer_is_free() {
+        var transfer = Transfer.standard(new BigDecimal(&quot;500&quot;));
+        assertEquals(BigDecimal.ZERO, calculator.feeFor(transfer));
+    }
+}
+</code></pre>
+<p>Before writing a single line of production code, I already had to decide on the <strong>names</strong> (<code>Transfer</code>, <code>FeeCalculator</code>), the <strong>API</strong> (<code>feeFor</code>) and the <strong>cases</strong> to cover. That is where TDD works: it forces you to design from the point of view of the code's user.</p>
+<h2>TDD, tests written afterwards, manual tests: the real difference</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Manual tests</th>
+<th>Tests written afterwards</th>
+<th>TDD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>When the bug is found</td>
+<td>in acceptance, or even in prod</td>
+<td>a few days later</td>
+<td>within a minute</td>
+</tr>
+<tr>
+<td>Effect on design</td>
+<td>none</td>
+<td>low: you test what exists</td>
+<td>strong: code is born testable</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td>varies</td>
+<td>gaps on the "obvious" cases</td>
+<td>every behaviour has its test</td>
+</tr>
+<tr>
+<td>Fear of change</td>
+<td>high</td>
+<td>medium</td>
+<td>low: the safety net is there</td>
+</tr>
+<tr>
+<td>Upfront cost</td>
+<td>none</td>
+<td>medium</td>
+<td>higher in the first weeks</td>
+</tr>
+</tbody>
+</table>
+<p>The key point: tests written afterwards <strong>test the code as it is</strong>, design flaws included. TDD does the opposite: it <strong>shapes the code</strong> so that it is easy to test, and therefore decoupled.</p>
+<h2>What I gain every day</h2>
+<ul>
+<li><strong>Immediate feedback.</strong> I know within seconds if my change breaks something, not three days later in acceptance.</li>
+<li><strong>Fearless refactoring.</strong> On a legacy application, this safety net is what lets you modernise without breaking everything.</li>
+<li><strong>Executable documentation.</strong> <code>an_instant_transfer_costs_one_euro</code> says what the code does, and stays true as long as the test passes.</li>
+<li><strong>Small steps.</strong> You move forward in verified increments: less debugging, fewer big surprises.</li>
+</ul>
+<h2>Common objections</h2>
+<p><strong>"It slows you down."</strong> At first, yes. But the time spent writing tests is won back on debugging, acceptance testing and production fixes. On a batch job handling millions of rows, a bug found in prod costs far more than ten tests.</p>
+<p><strong>"I don't have time to test everything."</strong> TDD doesn't ask you to test everything: it asks you to test <strong>what you write</strong>, when you write it.</p>
+<p><strong>"It doesn't work for everything."</strong> True. For a throwaway prototype or a UI exploration, I don't do TDD. For a business rule, a calculation or a data transformation: always.</p>
+<h2>TDD and BDD: complementary</h2>
+<p>TDD works at the <strong>code</strong> level (a class, a function). BDD works at the <strong>business behaviour</strong> level, in a language the business understands. In practice I use both: a BDD scenario describes the need, then TDD cycles build the code that satisfies it.</p>
+<h2>To start tomorrow</h2>
+<ol>
+<li>Pick a simple business rule in your next task.</li>
+<li>Write a single failing test, with a name that reads like a sentence.</li>
+<li>Make it pass with the simplest possible code, then clean up.</li>
+<li>Start again with the next case.</li>
+</ol>
+<p>TDD isn't decreed, it's practised. After two weeks, going back becomes hard.</p>
+`,
+};
+
+ARTICLES_EN['bdd-gherkin-cucumber'] = {
+  title: "BDD with Gherkin and Cucumber: specifications that run",
+  excerpt: "Getting business, developers and testers to agree through concrete examples, written in Gherkin and run by Cucumber. Lessons from a SAFe project.",
+  html: `<p>How many bugs come from wrong code? And how many from a <strong>misunderstood requirement</strong>? On Société Générale's refinancing platform, we wrote our acceptance tests in Gherkin. Here is what BDD brings, and how to use it without falling into its traps.</p>
+<h2>BDD is a conversation first</h2>
+<p>Behavior-Driven Development (BDD) starts from a simple observation: business people, developers and testers don't use the same words. BDD brings them together (the "Three Amigos": business, dev, test) to describe the expected behaviour <strong>with concrete examples</strong>, before writing the code.</p>
+<p>These examples are written in a format everyone can read: <strong>Gherkin</strong>. Then a tool, <strong>Cucumber</strong>, runs them as automated tests.</p>
+<h2>Gherkin: specifications everyone reads</h2>
+<p>A simplified example, inspired by a receivables eligibility rule:</p>
+<pre><code class="language-gherkin">Feature: Eligibility of a receivable for mobilisation
+
+  Scenario: A long-term receivable is eligible
+    Given a receivable of 250000 euros
+    And a maturity in 400 days
+    When the system checks its eligibility
+    Then the receivable is eligible
+
+  Scenario: A receivable close to maturity is not eligible
+    Given a receivable of 250000 euros
+    And a maturity in 15 days
+    When the system checks its eligibility
+    Then the receivable is rejected with the reason &quot;maturity too close&quot;
+</code></pre>
+<p>Three keywords structure everything:</p>
+<ul>
+<li><strong>Given</strong>: the starting context.</li>
+<li><strong>When</strong>: the action.</li>
+<li><strong>Then</strong>: the expected, observable outcome.</li>
+</ul>
+<p>A business expert can read this file, correct it, and add the edge case nobody had seen. That is exactly the point.</p>
+<h2>Cucumber: linking sentences to code</h2>
+<p>Each sentence is linked to Java code by a <strong>step definition</strong>:</p>
+<pre><code class="language-java">public class EligibilitySteps {
+
+    private final EligibilityService service = new EligibilityService();
+    private BigDecimal amount;
+    private LocalDate maturity;
+    private Decision decision;
+
+    @Given(&quot;a receivable of {int} euros&quot;)
+    public void a_receivable(int euros) {
+        amount = BigDecimal.valueOf(euros);
+    }
+
+    @Given(&quot;a maturity in {int} days&quot;)
+    public void a_maturity(int days) {
+        maturity = LocalDate.now().plusDays(days);
+    }
+
+    @When(&quot;the system checks its eligibility&quot;)
+    public void check() {
+        decision = service.check(new Receivable(amount, maturity));
+    }
+
+    @Then(&quot;the receivable is eligible&quot;)
+    public void eligible() {
+        assertTrue(decision.eligible());
+    }
+
+    @Then(&quot;the receivable is rejected with the reason {string}&quot;)
+    public void rejected(String reason) {
+        assertFalse(decision.eligible());
+        assertEquals(reason, decision.reason());
+    }
+}
+</code></pre>
+<p>The result: the specification <strong>is</strong> the test. If the rule changes, the scenario changes, and the code has to follow. You get <strong>living documentation</strong>, always up to date, because it fails as soon as it lies.</p>
+<h2>BDD and TDD: two complementary levels</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>TDD</th>
+<th>BDD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question asked</td>
+<td>"Is the code doing things right?"</td>
+<td>"Are we doing the right thing?"</td>
+</tr>
+<tr>
+<td>Level</td>
+<td>class, function</td>
+<td>feature, business journey</td>
+</tr>
+<tr>
+<td>Readers</td>
+<td>developers</td>
+<td>business, testers, developers</td>
+</tr>
+<tr>
+<td>Tools</td>
+<td>JUnit, Mockito</td>
+<td>Gherkin, Cucumber</td>
+</tr>
+</tbody>
+</table>
+<p>I combine them <strong>outside-in</strong>: a failing Gherkin scenario describes the need, then TDD cycles build the code until the scenario passes.</p>
+<h2>Traps I learned to avoid</h2>
+<ul>
+<li><strong>Overly technical scenarios.</strong> "When I click the #submit button" describes the UI, not the behaviour. Write what the user does, not how.</li>
+<li><strong>Too many scenarios.</strong> BDD covers business rules and their edge cases, not every combination: unit tests handle that.</li>
+<li><strong>Steps coupled to the UI.</strong> Prefer testing at the service or API level: faster, more stable.</li>
+<li><strong>Writing alone.</strong> A Gherkin file written by a developer without the business is just a more verbose test. The value is in the conversation.</li>
+</ul>
+<h2>What it changes on a project</h2>
+<p>On a high-volume SAFe project, the Gherkin scenarios acted as a <strong>contract</strong> between the business and the team. Ambiguities surfaced in workshops, before development, not in acceptance testing. Every mobilisation rule had its executable examples: when in doubt about a behaviour, we read the scenario rather than the code.</p>
+<p>BDD doesn't replace other tests. It ensures we build <strong>the right thing</strong>, and that everyone shares the same definition of it.</p>
+`,
+};
+
+ARTICLES_EN['dynamodb-sql-mongodb'] = {
+  title: "DynamoDB, SQL or MongoDB: field notes and comparison",
+  excerpt: "Three ways of modelling: the data, the documents, or the access patterns. What I learned with Oracle and PostgreSQL in banking, MongoDB at LCL and DynamoDB for this portfolio.",
+  html: `<p>I've used relational databases (Oracle, PostgreSQL, SQL Server) on banking applications, MongoDB at LCL, and DynamoDB for this portfolio. Three worlds, three ways of thinking. Here is my pragmatic take.</p>
+<h2>The fundamental difference: what do you model?</h2>
+<ul>
+<li><strong>SQL</strong>: you model <strong>the data</strong>, normalised into related tables. Queries come later, and you can write new ones at any time thanks to joins.</li>
+<li><strong>MongoDB</strong>: you model <strong>documents</strong> close to the application's objects. Queries stay rich (filters, secondary indexes, aggregations).</li>
+<li><strong>DynamoDB</strong>: you model <strong>the access patterns</strong>. You first list the questions the application will ask, then build the keys to answer each in a single read.</li>
+</ul>
+<p>That last sentence changes everything. With DynamoDB, a question you didn't plan for can cost a redesign of the keys.</p>
+<h2>Field notes: DynamoDB for this portfolio</h2>
+<p>The site has few access patterns, all known: list missions, read a mission, list content for a technology, list contact messages by status. I chose <strong>single-table design</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Access</th>
+<th>Key used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read a mission</td>
+<td><code>PK = MISSION#&lt;slug&gt;</code>, <code>SK = META</code></td>
+</tr>
+<tr>
+<td>List missions</td>
+<td>secondary index <code>GSI1PK = MISSION</code></td>
+</tr>
+<tr>
+<td>Content for a technology</td>
+<td><code>PK = TAG#&lt;tech&gt;</code></td>
+</tr>
+<tr>
+<td>Messages by status (new, read…)</td>
+<td>secondary index <code>GSI1PK = MESSAGE#NEW</code></td>
+</tr>
+<tr>
+<td>Contact form anti-spam quota</td>
+<td><code>PK = QUOTA#&lt;day&gt;</code>, with automatic expiry (TTL)</td>
+</tr>
+</tbody>
+</table>
+<p>The result: every page is served by <strong>a single query</strong>, with stable latency, in provisioned mode within AWS's always-free tier. For a site like this one, it's unbeatable: no database server, no connections to manage from Lambda, and zero cost.</p>
+<p>The trade-off: if tomorrow I want "missions longer than two years, sorted by industry", I'll need a new index or filtering in the application.</p>
+<h2>Field notes: MongoDB at LCL</h2>
+<p>For the services behind the showcase site and the mobile app, MongoDB with Spring Data offered exactly what was needed: documents that look like the Java objects, a schema that evolves without heavy migrations, and flexible queries. For content and journey data whose shape changes often, it's very productive.</p>
+<p>The watch-out is <strong>modelling</strong>: embed or reference, keep document size under control, and create the right indexes to avoid full collection scans.</p>
+<h2>Field notes: SQL in banking</h2>
+<p>In treasury and refinancing, relational is king: <strong>ACID transactions</strong>, integrity constraints, complex joins and, above all, ad hoc queries for the business, BI and controls. When data is highly related and the questions change often, nothing beats SQL. The challenge shifts to optimisation: indexes, execution plans, batch queries over millions of rows.</p>
+<h2>The comparison</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>SQL (PostgreSQL, Oracle, Aurora)</th>
+<th>MongoDB</th>
+<th>DynamoDB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>tables and relations</td>
+<td>JSON documents</td>
+<td>key-value / documents</td>
+</tr>
+<tr>
+<td>Queries</td>
+<td>free-form, joins</td>
+<td>rich, aggregations</td>
+<td>by key and index, planned upfront</td>
+</tr>
+<tr>
+<td>Transactions</td>
+<td>full ACID</td>
+<td>multi-document possible</td>
+<td>possible, limited in number of items</td>
+</tr>
+<tr>
+<td>Schema changes</td>
+<td>migrations</td>
+<td>flexible</td>
+<td>flexible, but keys are fixed</td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>vertical first, read replicas</td>
+<td>sharding</td>
+<td>automatic, virtually unlimited</td>
+</tr>
+<tr>
+<td>Operations</td>
+<td>server to size (or Aurora)</td>
+<td>cluster (or Atlas)</td>
+<td>none: fully managed</td>
+</tr>
+<tr>
+<td>Idle cost</td>
+<td>running instance</td>
+<td>running cluster</td>
+<td>zero on-demand, free at small provisioned capacity</td>
+</tr>
+</tbody>
+</table>
+<h2>How I choose</h2>
+<ul>
+<li><strong>Highly relational data, unpredictable queries, reporting</strong>: SQL, no hesitation.</li>
+<li><strong>Rich objects whose shape evolves, varied queries</strong>: MongoDB.</li>
+<li><strong>Known access patterns, unpredictable volume or traffic, serverless architecture</strong>: DynamoDB.</li>
+</ul>
+<p>There is no best database, only the one that fits the <strong>questions</strong> you'll ask. Write them down first; the answer often follows on its own.</p>
+`,
+};
+
+ARTICLES_EN['mvp-spring-webflux-mongodb'] = {
+  title: "A reactive MVP with Spring WebFlux and MongoDB",
+  excerpt: "A complete API in four files: model, reactive repository, controller with an atomic increment and a Testcontainers integration test. And when reactive is really worth it.",
+  html: `<p>An MVP has to ship fast without mortgaging the future. Spring WebFlux and MongoDB make an effective pair for an API that must handle many concurrent requests with few resources. Here is a complete MVP in four files, and the questions to ask before choosing reactive.</p>
+<h2>Why WebFlux + MongoDB</h2>
+<ul>
+<li><strong>WebFlux</strong> handles requests in a non-blocking way, on a small number of threads (Netty). A thread never waits for a network response: it moves on to the next request.</li>
+<li><strong>MongoDB</strong> has a native reactive driver: the database follows the same model end to end, with no blocked thread.</li>
+<li><strong>Spring Data</strong> derives queries from method names: the MVP needs very little code.</li>
+</ul>
+<p>The example: an idea box where people submit and vote for ideas.</p>
+<h2>1. The model</h2>
+<pre><code class="language-java">@Document(&quot;ideas&quot;)
+public record Idea(@Id String id, String title, int votes, Instant createdAt) {}
+
+public record NewIdea(@NotBlank @Size(max = 120) String title) {}
+</code></pre>
+<p>A Java <code>record</code> is enough: immutable, readable, no boilerplate.</p>
+<h2>2. The reactive repository</h2>
+<pre><code class="language-java">public interface IdeaRepository extends ReactiveMongoRepository&lt;Idea, String&gt; {
+    Flux&lt;Idea&gt; findByVotesGreaterThanOrderByVotesDesc(int votes);
+}
+</code></pre>
+<p><code>Mono&lt;T&gt;</code> represents zero or one result, <code>Flux&lt;T&gt;</code> zero to N results, emitted as they come.</p>
+<h2>3. The controller</h2>
+<pre><code class="language-java">@RestController
+@RequestMapping(&quot;/ideas&quot;)
+class IdeaController {
+
+    private final IdeaRepository repository;
+    private final ReactiveMongoTemplate template;
+
+    IdeaController(IdeaRepository repository, ReactiveMongoTemplate template) {
+        this.repository = repository;
+        this.template = template;
+    }
+
+    @GetMapping
+    Flux&lt;Idea&gt; all() {
+        return repository.findAll(Sort.by(Sort.Direction.DESC, &quot;votes&quot;));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    Mono&lt;Idea&gt; create(@Valid @RequestBody NewIdea body) {
+        return repository.save(new Idea(null, body.title(), 0, Instant.now()));
+    }
+
+    @PostMapping(&quot;/{id}/vote&quot;)
+    Mono&lt;Idea&gt; vote(@PathVariable String id) {
+        // Atomic increment in the database: no concurrent read-modify-write
+        return template.findAndModify(
+                        Query.query(Criteria.where(&quot;id&quot;).is(id)),
+                        new Update().inc(&quot;votes&quot;, 1),
+                        FindAndModifyOptions.options().returnNew(true),
+                        Idea.class)
+                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)));
+    }
+}
+</code></pre>
+<p>The classic trap is the vote: reading the idea, adding 1, then saving loses votes when two requests arrive at the same time. MongoDB's <code>$inc</code> operator makes the increment <strong>atomic</strong>.</p>
+<h2>4. An integration test against a real database</h2>
+<pre><code class="language-java">@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers
+class IdeaApiTest {
+
+    @Container
+    @ServiceConnection
+    static MongoDBContainer mongo = new MongoDBContainer(&quot;mongo:7&quot;);
+
+    @Autowired
+    WebTestClient client;
+
+    @Test
+    void creates_then_lists_an_idea() {
+        client.post().uri(&quot;/ideas&quot;).bodyValue(new NewIdea(&quot;Serverless portfolio&quot;))
+                .exchange().expectStatus().isCreated();
+
+        client.get().uri(&quot;/ideas&quot;).exchange()
+                .expectStatus().isOk()
+                .expectBodyList(Idea.class).hasSize(1);
+    }
+}
+</code></pre>
+<p>Testcontainers starts a real MongoDB in Docker and <code>@ServiceConnection</code> wires Spring to it automatically: no configuration, no database mocks.</p>
+<h2>Reactive, yes, but when?</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>My choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many concurrent connections, slow network calls (third-party APIs, streaming)</td>
+<td>WebFlux</td>
+</tr>
+<tr>
+<td>Fully non-blocking chain available (reactive driver, reactive HTTP client)</td>
+<td>WebFlux</td>
+</tr>
+<tr>
+<td>Team new to Reactor, complex business logic</td>
+<td>Spring MVC</td>
+</tr>
+<tr>
+<td>Blocking JDBC access, classic SQL transactions</td>
+<td>Spring MVC, possibly with Java 21 virtual threads</td>
+</tr>
+</tbody>
+</table>
+<p>Since Java 21, <strong>virtual threads</strong> deliver much of the concurrency gain with plain imperative code. Reactive keeps the edge for streaming, backpressure and composing asynchronous calls.</p>
+<h2>Golden rules</h2>
+<ol>
+<li><strong>Never block</strong> in a reactive chain (no <code>block()</code>, no JDBC, no synchronous call).</li>
+<li><strong>Stay reactive end to end</strong>: a single blocking link cancels the benefit.</li>
+<li><strong>Test with <code>StepVerifier</code> and <code>WebTestClient</code></strong>, and a real database through Testcontainers.</li>
+<li><strong>Index</strong> the filtered and sorted fields in MongoDB from the MVP onwards.</li>
+</ol>
+<p>In a day you get a tested, concurrent and resource-efficient API. The MVP can then grow without a rewrite.</p>
+`,
+};
+
+ARTICLES_EN['ia-llm-rag-mcp-skills'] = {
+  title: "LLM, RAG, MCP, agents, skills: the AI glossary made simple",
+  excerpt: "The generative AI terms that really matter to a developer, from the context window to the Model Context Protocol, and what they change day to day.",
+  html: `<p>LLM, RAG, MCP, agents, skills… The generative AI vocabulary moves faster than projects do. I use Claude in agentic mode on my current mission: here are the terms that really matter, explained simply, with what they change for a developer.</p>
+<h2>The foundations</h2>
+<p><strong>LLM (Large Language Model)</strong>: a model trained on huge volumes of text to predict the most likely continuation of a text. Claude, GPT and Gemini are LLMs. It doesn't "look up" an answer in a database: it <strong>generates</strong> it.</p>
+<p><strong>Token</strong>: the unit of text the model works with (a word, part of a word, a symbol). Costs and limits are counted in tokens.</p>
+<p><strong>Context window</strong>: the amount of text (in tokens) the model can take into account at once: the question, the history, the documents provided. Whatever isn't in it, the model doesn't see.</p>
+<p><strong>Prompt</strong>: the instruction sent to the model. The <strong>system prompt</strong> sets the frame (role, rules, tone) before the user's messages.</p>
+<p><strong>Hallucination</strong>: a plausible but wrong answer. It's the direct consequence of generation: the model produces likely text, not necessarily true text. Hence the value of giving it sources.</p>
+<p><strong>Temperature</strong>: the creativity setting. Low for code or facts, higher for writing.</p>
+<h2>Giving the model knowledge</h2>
+<p><strong>Embedding</strong>: turning a text into a vector of numbers that captures its meaning. Two texts with similar meaning have close vectors.</p>
+<p><strong>Vector database</strong>: a database that stores these vectors and finds the ones closest to a question (pgvector on PostgreSQL, OpenSearch, etc.).</p>
+<p><strong>RAG (Retrieval-Augmented Generation)</strong>: the most useful technique in companies. Before answering, you <strong>retrieve</strong> the relevant passages from your own documents (via embeddings), then <strong>inject</strong> them into the prompt. The model answers from those sources, which can be cited.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>RAG</th>
+<th>Fine-tuning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Principle</td>
+<td>provide the documents at question time</td>
+<td>retrain the model on your data</td>
+</tr>
+<tr>
+<td>Updating knowledge</td>
+<td>immediate: change the documents</td>
+<td>new training run</td>
+</tr>
+<tr>
+<td>Traceability</td>
+<td>citable sources</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>low to moderate</td>
+<td>high</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>FAQ, documentation, knowledge base</td>
+<td>style, format, very specific task</td>
+</tr>
+</tbody>
+</table>
+<p>In the vast majority of projects, you start with RAG.</p>
+<h2>From answers to actions: agents</h2>
+<p><strong>Tool use</strong>: the model doesn't just answer, it can ask to call a function you expose ("find a customer", "run the tests"). Your code executes it, returns the result, and the model carries on.</p>
+<p><strong>Agent</strong>: an LLM that chains the steps itself: it plans, calls tools, observes the results, corrects course, until it reaches the goal. A coding agent reads the project, edits files, runs the tests and iterates.</p>
+<p><strong>MCP (Model Context Protocol)</strong>: an open standard, launched by Anthropic, for connecting an AI application to tools and data. An <strong>MCP server</strong> exposes tools (actions), resources (data) and prompts; any compatible client can connect to it. It's the USB port of AI: you write the integration once (Jira, a database, AWS, a Git repo) and every agent can use it.</p>
+<p><strong>Skills</strong>: packages of instructions and scripts that an agent loads <strong>only when the task needs them</strong>, for example "how to produce an Excel file" or "our code review conventions". A folder with a <code>SKILL.md</code> file describes when and how to use it. The benefit: the agent keeps a light context window and applies precise, repeatable know-how.</p>
+<h2>What it changes for a developer</h2>
+<p>On my AWS migration mission, agentic AI is used throughout the lifecycle: code generation and review, writing tests, refactoring, documentation. My takeaways:</p>
+<ul>
+<li><strong>AI speeds things up, it doesn't sign off.</strong> Tests, review and understanding the business remain the engineer's responsibility. TDD becomes even more valuable: it gives the agent an objective definition of success.</li>
+<li><strong>Context drives quality.</strong> An agent with access to the right documents (RAG), the right tools (MCP) and the right conventions (skills) does far better work than an isolated prompt.</li>
+<li><strong>Security is designed in from the start.</strong> What an agent can read, change or trigger must be limited, like any technical account.</li>
+</ul>
+<h2>The cheat sheet</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>In one sentence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLM</td>
+<td>a model that generates text from a context</td>
+</tr>
+<tr>
+<td>Token</td>
+<td>the unit of text used as a measure</td>
+</tr>
+<tr>
+<td>Context window</td>
+<td>everything the model sees at once</td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>meaning turned into a vector</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>search your documents, then answer with them</td>
+</tr>
+<tr>
+<td>Fine-tuning</td>
+<td>retraining a model on your data</td>
+</tr>
+<tr>
+<td>Tool use</td>
+<td>the model asks to run a function</td>
+</tr>
+<tr>
+<td>Agent</td>
+<td>an LLM chaining actions towards a goal</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>the standard for plugging tools and data into AI</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>know-how loaded on demand by the agent</td>
+</tr>
+</tbody>
+</table>
+`,
+};
+
+ARTICLES_EN['ecs-spring-boot-spring-batch-vs-eks'] = {
+  title: "ECS for Spring Boot and Spring Batch, compared with EKS",
+  excerpt: "APIs as ECS services, batch jobs as standalone tasks triggered by EventBridge or Step Functions, IAM roles, and when to prefer Kubernetes with EKS.",
+  html: `<p>On my AWS migration mission, part of the workload runs on <strong>Amazon ECS</strong>: Spring Boot APIs that answer continuously, and Spring Batch jobs that start, compute, then stop. Two very different profiles, one orchestrator. Here is how I deploy them, and why ECS rather than EKS in this context.</p>
+<h2>ECS in four words</h2>
+<ul>
+<li><strong>Cluster</strong>: the logical grouping where containers run.</li>
+<li><strong>Task definition</strong>: the recipe for a container (image, CPU, memory, variables, secrets, IAM role, logs).</li>
+<li><strong>Task</strong>: a running instance of that recipe.</li>
+<li><strong>Service</strong>: ECS keeps N tasks alive at all times, replaces them if they fail, and attaches them to a load balancer.</li>
+</ul>
+<p>The key distinction is between a <strong>service</strong> (long-running) and a <strong>standalone task</strong> (one-off run).</p>
+<h2>Case 1: a Spring Boot API as an ECS service</h2>
+<p>An API must always be available, so it runs as a <strong>service</strong>:</p>
+<ul>
+<li>behind an <strong>Application Load Balancer</strong>, which checks health through <code>/actuator/health</code>;</li>
+<li>with a <strong>rolling update</strong>: new tasks start and pass the health check before the old ones stop;</li>
+<li>with <strong>auto scaling</strong> on CPU or requests per task.</li>
+</ul>
+<p>Two settings that prevent many surprises:</p>
+<ul>
+<li>a <strong>grace period</strong> on the health check, while Spring starts up;</li>
+<li>a clean shutdown (<code>server.shutdown=graceful</code>) to finish in-flight requests during a redeployment.</li>
+</ul>
+<h2>Case 2: a Spring Batch job as a standalone task</h2>
+<p>A batch job has no business running as a service: it must <strong>start, process, stop</strong>, and report whether it succeeded. It runs as a <strong>standalone task</strong> (<code>RunTask</code>):</p>
+<ul>
+<li>triggered on a schedule by <strong>EventBridge Scheduler</strong>, or orchestrated by <strong>Step Functions</strong>, which waits for the task to finish and chains the next step;</li>
+<li>the container stops when the job ends: <strong>you only pay for the processing time</strong>;</li>
+<li>the container's <strong>exit code</strong> reflects the job status, so the orchestrator can react to failures.</li>
+</ul>
+<pre><code class="language-java">@SpringBootApplication
+public class BatchApplication {
+    public static void main(String[] args) {
+        // The container's exit code reflects the Spring Batch job status
+        System.exit(SpringApplication.exit(SpringApplication.run(BatchApplication.class, args)));
+    }
+}
+</code></pre>
+<p>Watch-outs:</p>
+<ul>
+<li>the Spring Batch <strong>JobRepository</strong> needs a database (here RDS Aurora) to store state and allow restarts;</li>
+<li>large volumes are split into <strong>partitions</strong>, processed in parallel by several tasks;</li>
+<li>secrets (database passwords) come from <strong>Secrets Manager</strong> or <strong>SSM</strong>, injected by the task definition, never baked into the image.</li>
+</ul>
+<h2>The two IAM roles not to mix up</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Used by</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execution role</td>
+<td>the ECS agent</td>
+<td>pulling the image from ECR, reading secrets, writing logs</td>
+</tr>
+<tr>
+<td>Task role</td>
+<td>your code</td>
+<td>calling S3, SQS, DynamoDB… with only the permissions needed</td>
+</tr>
+</tbody>
+</table>
+<p>Each service has its own task role: an API doesn't get the batch's permissions, and vice versa.</p>
+<h2>ECS or EKS?</h2>
+<p>I've also worked with Kubernetes (a complete pre-production environment with Jenkins, Docker and Kubernetes at Société Générale). Both are good choices, for different contexts:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>ECS</th>
+<th>EKS (Kubernetes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Control plane</td>
+<td>included, no charge</td>
+<td>billed, about $73 per month per cluster</td>
+</tr>
+<tr>
+<td>Learning curve</td>
+<td>short</td>
+<td>long (objects, networking, RBAC, upgrades)</td>
+</tr>
+<tr>
+<td>AWS integration</td>
+<td>native (IAM per task, ALB, CloudWatch)</td>
+<td>through add-ons and controllers</td>
+</tr>
+<tr>
+<td>Ecosystem</td>
+<td>AWS</td>
+<td>huge: Helm, operators, service mesh</td>
+</tr>
+<tr>
+<td>Portability</td>
+<td>tied to AWS</td>
+<td>multi-cloud and on-premises</td>
+</tr>
+<tr>
+<td>Batch jobs</td>
+<td>standalone tasks + EventBridge / Step Functions</td>
+<td>Jobs and CronJobs</td>
+</tr>
+<tr>
+<td>Operations</td>
+<td>light</td>
+<td>a discipline of its own</td>
+</tr>
+</tbody>
+</table>
+<p>My rule of thumb: <strong>ECS</strong> when the team wants to ship fast on AWS with little operational overhead. <strong>EKS</strong> when the organisation already has a Kubernetes platform, needs portability, or needs the ecosystem (operators, service mesh, standard tooling).</p>
+<p>On a full AWS migration with a team of five, ECS delivers most of the benefits of containers without turning Kubernetes into a project of its own.</p>
+`,
+};
+
+ARTICLES_EN['fargate-avantages-inconvenients'] = {
+  title: "Fargate on AWS: pros, cons and a decision grid",
+  excerpt: "Containers with no servers to manage, billed per second: ideal for batch jobs and variable-traffic APIs, less so for steady loads. The numbers and the Spring Boot settings.",
+  html: `<p>With ECS (or EKS), you have to choose <strong>where</strong> containers run: on EC2 instances you manage, or on <strong>Fargate</strong>, AWS's serverless mode for containers. The choice directly affects cost, operations and performance. Here is a pragmatic decision grid.</p>
+<h2>Fargate in one sentence</h2>
+<p>You declare the CPU and memory of each task, and AWS provides the capacity. <strong>No servers to manage</strong>: no AMIs, no patching, no cluster sizing, no half-empty instances.</p>
+<h2>The advantages</h2>
+<ul>
+<li><strong>Zero servers to administer.</strong> No more OS updates or cluster capacity management.</li>
+<li><strong>Per-second billing</strong>, for the CPU and memory actually reserved per task, with a one-minute minimum. Ideal for <strong>batch jobs</strong>: the task runs twenty minutes, you pay for twenty minutes.</li>
+<li><strong>Strong isolation</strong>: each task gets its own execution environment, with no neighbours on the same machine.</li>
+<li><strong>Simple scaling</strong>: you increase the number of tasks without wondering whether the instances have room left.</li>
+<li><strong>Fargate Spot</strong> for interruptible workloads, with a discount of up to 70%.</li>
+<li><strong>Graviton (ARM)</strong> available, cheaper at equivalent performance for compatible images.</li>
+</ul>
+<h2>The drawbacks</h2>
+<ul>
+<li><strong>A higher unit price</strong> than a well-packed EC2 instance. For a steady 24/7 load, reserved EC2 instances or Savings Plans are often cheaper.</li>
+<li><strong>No GPUs</strong>, and no privileged containers.</li>
+<li><strong>Capped sizes</strong>: at most 16 vCPU and 120 GB of memory per task.</li>
+<li><strong>Slower start-up</strong>: the image is downloaded every time a task launches, with no local cache. A Spring Boot image of several hundred MB shows it. Lean images (and SOCI lazy loading) narrow the gap.</li>
+<li><strong>Less control</strong> over the machine: no host access, no DaemonSets on EKS, limited ephemeral storage (20 GB by default, up to 200 GB).</li>
+</ul>
+<h2>The decision grid</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>My choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One-off batch (Spring Batch triggered by EventBridge or Step Functions)</td>
+<td>Fargate</td>
+</tr>
+<tr>
+<td>API with variable traffic, small team</td>
+<td>Fargate</td>
+</tr>
+<tr>
+<td>Steady, heavy 24/7 load, cost optimisation</td>
+<td>EC2 (reserved or Savings Plans)</td>
+</tr>
+<tr>
+<td>Need for GPUs, privileged containers, host agents</td>
+<td>EC2</td>
+</tr>
+<tr>
+<td>Interruptible, restartable workloads</td>
+<td>Fargate Spot</td>
+</tr>
+<tr>
+<td>Very large volume of short, identical tasks</td>
+<td>measure it: EC2 may be cheaper</td>
+</tr>
+</tbody>
+</table>
+<p>You can also <strong>mix</strong> them: ECS lets you define several capacity providers and spread tasks across Fargate, Fargate Spot and EC2.</p>
+<h2>My settings for Spring Boot on Fargate</h2>
+<ul>
+<li><strong>Size the container memory</strong>, and let the JVM adapt with <code>-XX:MaxRAMPercentage=75</code>.</li>
+<li><strong>Shrink the image</strong>: minimal JRE or GraalVM native image, to start faster.</li>
+<li><strong>Account for start-up time</strong> in the health check grace period.</li>
+<li><strong>Measure before optimising</strong>: CPU and memory actually used (CloudWatch Container Insights), then adjust task sizes. A task oversized by half is a doubled bill.</li>
+</ul>
+<h2>In short</h2>
+<p>Fargate trades a little unit price for <strong>a lot of operational time</strong>. For a product team, it is almost always the right starting point. You move to EC2 when the numbers, not intuition, show the load is steady enough to justify it.</p>
+`,
+};
+
+ARTICLES_EN['scalabilite-horizontale-verticale-aws'] = {
+  title: "Horizontal or vertical scaling on AWS: the pragmatic approach",
+  excerpt: "Add power or add machines? Service by service on AWS, with three concrete examples: this portfolio, a Spring Boot API on ECS and a Spring Batch job.",
+  html: `<p>"Will it handle the load?" is often a client's first question. On AWS there are two answers, <strong>vertical scaling</strong> and <strong>horizontal scaling</strong>, and the right choice depends less on the technology than on the nature of the application. Here is how I reason about it, with concrete examples, including this portfolio.</p>
+<h2>The two directions</h2>
+<ul>
+<li><strong>Vertical (scale up)</strong>: give <strong>more power</strong> to the same machine: more CPU, more memory.</li>
+<li><strong>Horizontal (scale out)</strong>: add <strong>more identical machines</strong>, and spread the work across them.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Vertical</th>
+<th>Horizontal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Implementation</td>
+<td>simple: change a size</td>
+<td>requires a stateless application</td>
+</tr>
+<tr>
+<td>Ceiling</td>
+<td>the largest machine available</td>
+<td>virtually unlimited</td>
+</tr>
+<tr>
+<td>Interruption</td>
+<td>often a restart</td>
+<td>none: instances are added live</td>
+</tr>
+<tr>
+<td>Resilience</td>
+<td>a single point of failure</td>
+<td>one instance fails, the others carry on</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>sometimes steep steps</td>
+<td>proportional to the load</td>
+</tr>
+<tr>
+<td>Ideal for</td>
+<td>relational databases, monolithic jobs</td>
+<td>APIs, workers, parallelisable jobs</td>
+</tr>
+</tbody>
+</table>
+<h2>On AWS, service by service</h2>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Vertical</th>
+<th>Horizontal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EC2</td>
+<td>change the instance type</td>
+<td>auto scaling group behind a load balancer</td>
+</tr>
+<tr>
+<td>ECS / Fargate</td>
+<td>increase the task's CPU and memory</td>
+<td>increase the number of tasks (service auto scaling)</td>
+</tr>
+<tr>
+<td>Lambda</td>
+<td>increase memory (CPU follows, up to 10 GB)</td>
+<td>automatic: one execution per concurrent request</td>
+</tr>
+<tr>
+<td>RDS / Aurora</td>
+<td>change the instance class</td>
+<td>read replicas (up to 15 with Aurora)</td>
+</tr>
+<tr>
+<td>DynamoDB</td>
+<td>not applicable</td>
+<td>automatic (partitions, on-demand mode)</td>
+</tr>
+<tr>
+<td>SQS</td>
+<td>not applicable</td>
+<td>unlimited queue, consumers added at will</td>
+</tr>
+</tbody>
+</table>
+<h2>The condition for horizontal: being stateless</h2>
+<p>Adding instances is pointless if each one keeps information the others don't have. The rules:</p>
+<ul>
+<li><strong>no in-memory sessions</strong>: a token (JWT) or shared storage (Redis, DynamoDB);</li>
+<li><strong>no durable local files</strong>: S3;</li>
+<li><strong>idempotent processing</strong>: a message processed twice must not produce two effects;</li>
+<li><strong>distributed locks</strong> when only one instance must act (a scheduled task, for example).</li>
+</ul>
+<h2>Example 1: this portfolio</h2>
+<p>The site is built for horizontal scaling, with nothing to tune:</p>
+<ul>
+<li>pages are static files on <strong>S3</strong>, served by <strong>CloudFront</strong> from hundreds of points of presence;</li>
+<li>the API is a <strong>Lambda</strong>: AWS creates as many executions as there are concurrent requests;</li>
+<li>data lives in <strong>DynamoDB</strong>, which spreads the load across its partitions.</li>
+</ul>
+<p>A traffic spike needs no intervention, and cost follows traffic.</p>
+<h2>Example 2: a Spring Boot API on ECS</h2>
+<p>A <strong>target tracking</strong> policy keeps, for instance, average CPU around 60%: ECS adds tasks when the load rises and removes them when it drops. You set a minimum (availability) and a maximum (budget, and protecting the database behind it).</p>
+<h2>Example 3: a high-volume Spring Batch job</h2>
+<p>A job processing millions of rows can scale both ways:</p>
+<ul>
+<li><strong>vertically</strong>: a bigger task, more threads, larger chunks;</li>
+<li><strong>horizontally</strong>: Spring Batch <strong>partitioning</strong> splits the data into ranges, each processed by its own ECS task in parallel.</li>
+</ul>
+<p>The real ceiling is often <strong>the database</strong>: ten workers in parallel also multiply the write load. Size both together.</p>
+<h2>Common traps</h2>
+<ul>
+<li><strong>Scaling the API without scaling the database</strong>: the bottleneck simply moves one step.</li>
+<li><strong>Scaling on the wrong metric</strong>: CPU says nothing about a service waiting on network calls; prefer request count or SQS queue depth.</li>
+<li><strong>Forgetting start-up time</strong>: an instance that takes a minute to start arrives after the peak. Anticipate (lower thresholds, scheduled scaling) or start faster (native image).</li>
+<li><strong>Never testing</strong>: a load test before going live beats any assumption.</li>
+</ul>
+<h2>My pragmatic rule</h2>
+<ol>
+<li><strong>Start simple</strong>: a reasonable, measured size.</li>
+<li><strong>Design stateless from day one</strong>, even if you don't scale right away: that's what is expensive to fix later.</li>
+<li><strong>Scale compute horizontally</strong> (APIs, workers), <strong>the relational database vertically then with replicas</strong>, and let managed services (Lambda, DynamoDB, SQS, S3) do the work when they can.</li>
+<li><strong>Measure, then adjust</strong>: CloudWatch before intuition.</li>
+</ol>
+`,
+};
