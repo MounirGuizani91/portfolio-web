@@ -51,7 +51,7 @@ export const SKILL_AREAS: readonly SkillArea[] = [
   {
     id: 'devops',
     label: 'DevOps',
-    kind: 'ci/cd · conteneurs',
+    kind: 'ci/cd · k8s',
     summary: 'Du commit à la prod sans clic manuel : pipelines, images, orchestration.',
     groups: [
       { name: 'CI/CD', items: ['Jenkins', 'GitLab CI', 'GitHub Actions', 'Bamboo'] },
