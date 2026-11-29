@@ -173,7 +173,7 @@ const COPY = {
     </section>
   `,
   styles: `
-    .layout { display: flex; flex-wrap: wrap-reverse; gap: 32px; align-items: flex-start; }
+    .layout { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
     .direct { flex: 1 1 260px; display: flex; flex-direction: column; gap: 16px; }
     .direct .eyebrow { margin: 0; }
     .channel { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }

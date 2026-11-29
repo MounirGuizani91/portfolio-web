@@ -16,6 +16,8 @@ const COPY = {
     readMore: 'Lire la fiche →',
     empty: 'Aucune mission pour cette techno.',
     more: (n: number) => `+${n}`,
+    moreTags: (n: number) => `+ ${n} technos`,
+    less: 'moins',
     seo: 'Mes missions : contexte, rôle, stack technique et résultats.',
   },
   en: {
@@ -28,6 +30,8 @@ const COPY = {
     readMore: 'Read more →',
     empty: 'No mission with this technology.',
     more: (n: number) => `+${n}`,
+    moreTags: (n: number) => `+ ${n} more`,
+    less: 'less',
     seo: 'My missions: context, role, tech stack and results.',
   },
 };
@@ -46,9 +50,14 @@ const VISIBLE_TAGS = 6;
 
     <section class="container" [attr.aria-label]="t().filter">
       <div class="chips">
-        @for (tag of tags(); track tag) {
+        @for (tag of shownTags(); track tag) {
           <button type="button" class="chip" [class.chip--active]="selected() === tag"
                   [attr.aria-pressed]="selected() === tag" (click)="selected.set(tag)">{{ tag === ALL ? t().all : tag }}</button>
+        }
+        @if (tags().length > topTags + 1) {
+          <button type="button" class="chip chip--more mono" (click)="allTags.set(!allTags())" [attr.aria-expanded]="allTags()">
+            {{ allTags() ? t().less : t().moreTags(tags().length - topTags - 1) }}
+          </button>
         }
       </div>
       <p class="mono muted small" aria-live="polite">
@@ -103,6 +112,7 @@ const VISIBLE_TAGS = 6;
     </section>
   `,
   styles: `
+    .chip--more { border-style: dashed; }
     .timeline { list-style: none; margin: 24px 0 0; padding: 0 0 0 28px; border-left: 1px solid var(--border-strong); display: flex; flex-direction: column; gap: 28px; }
     .timeline__item { position: relative; }
     .timeline__dot { position: absolute; left: -35px; top: 26px; width: 13px; height: 13px; border-radius: 50%; background: var(--accent-2); border: 3px solid var(--bg); }
@@ -135,6 +145,17 @@ export class Missions {
   protected readonly duration = (s: string, e?: string | null) => formatDuration(s, e, this.i18n.lang());
   protected readonly tags = computed(() => [this.ALL, ...this.content.missionTags()]);
   protected readonly selected = signal(this.ALL);
+  protected readonly topTags = 12;
+  protected readonly allTags = signal(false);
+  /** Les technos les plus fréquentes d'abord ; la techno sélectionnée reste toujours visible */
+  protected readonly shownTags = computed(() => {
+    const all = this.tags();
+    if (this.allTags()) {
+      return all;
+    }
+    const top = all.slice(0, this.topTags + 1);
+    return top.includes(this.selected()) ? top : [...top, this.selected()];
+  });
   protected readonly filtered = computed(() => {
     const tag = this.selected();
     const missions = this.content.missions;

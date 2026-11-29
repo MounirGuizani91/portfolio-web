@@ -73,7 +73,7 @@ export const SKILL_AREAS_FR: readonly SkillArea[] = [
   {
     id: 'cloud',
     label: 'Cloud AWS',
-    kind: 'serverless · events',
+    kind: 'lambda · events',
     summary: 'Architectures serverless et event-driven sur AWS, entièrement décrites en infrastructure as code.',
     groups: [
       { name: 'Calcul', items: ['Lambda', 'Lambda Authorizer', 'ECS', 'EKS'] },
