@@ -111,7 +111,7 @@ const COPY = {
           <p class="h3 title">{{ t().title }}</p>
           <p class="small muted">{{ t().intro }}</p>
         </div>
-        <p class="section mono">● {{ t().live }}</p>
+        <p class="sec mono">● {{ t().live }}</p>
         <dl class="rows">
           <div class="row">
             <dt>{{ t().rows.cdn }}</dt>
@@ -133,7 +133,7 @@ const COPY = {
           </div>
         </dl>
 
-        <p class="section mono">⚙ {{ t().hood }}</p>
+        <p class="sec mono">⚙ {{ t().hood }}</p>
         <dl class="rows">
           <div class="row">
             <dt>{{ t().aws }}</dt>
@@ -198,7 +198,7 @@ const COPY = {
     dt { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     dd { margin: 0; color: var(--text); font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     dd a { color: var(--accent-2); }
-    .section { margin: 4px 0 -4px; font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+    .sec { margin: 4px 0 -4px; font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
     .chips-row { gap: 6px; }
     .svc { font-size: 11px; font-weight: 400; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--accent-2); }
     .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 13px; font-weight: 400; }
