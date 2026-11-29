@@ -38,6 +38,17 @@ const COPY = {
     env: { dev: 'environnement de test', prod: 'production', local: 'poste local' } as Record<string, string>,
     rerun: '↻ Mesurer à nouveau',
     rerunning: 'Mesure en cours…',
+    live: 'Mesuré en direct',
+    hood: 'Sous le capot',
+    aws: 'Services AWS',
+    awsHelp: 'Région eu-west-3 (Paris), certificat HTTPS ACM.',
+    iac: 'Infrastructure as Code',
+    iacFacts: ['100 % Terraform + Terragrunt', '2 environnements : dev, prod', 'Dérive vérifiée chaque nuit', 'State S3 verrouillé'],
+    security: 'Sécurité',
+    securityFacts: ['Aucune clé AWS stockée (OIDC)', 'Bucket S3 privé', 'TLS 1.2+', 'Image scannée à chaque build'],
+    cost: 'Coût',
+    costValue: 'Budget plafonné à 5 $/mois, alerte e-mail',
+    costHelp: 'Tout est serverless : rien ne tourne entre deux visites.',
   },
   en: {
     online: 'Online',
@@ -61,6 +72,17 @@ const COPY = {
     env: { dev: 'test environment', prod: 'production', local: 'local machine' } as Record<string, string>,
     rerun: '↻ Measure again',
     rerunning: 'Measuring…',
+    live: 'Measured live',
+    hood: 'Under the hood',
+    aws: 'AWS services',
+    awsHelp: 'Region eu-west-3 (Paris), ACM HTTPS certificate.',
+    iac: 'Infrastructure as Code',
+    iacFacts: ['100% Terraform + Terragrunt', '2 environments: dev, prod', 'Nightly drift detection', 'Locked S3 state'],
+    security: 'Security',
+    securityFacts: ['No stored AWS key (OIDC)', 'Private S3 bucket', 'TLS 1.2+', 'Image scanned on every build'],
+    cost: 'Cost',
+    costValue: 'Budget capped at $5/month, email alert',
+    costHelp: 'Fully serverless: nothing runs between two visits.',
   },
 };
 
@@ -89,6 +111,7 @@ const COPY = {
           <p class="h3 title">{{ t().title }}</p>
           <p class="small muted">{{ t().intro }}</p>
         </div>
+        <p class="section mono">● {{ t().live }}</p>
         <dl class="rows">
           <div class="row">
             <dt>{{ t().rows.cdn }}</dt>
@@ -108,10 +131,38 @@ const COPY = {
             </dd>
             <dd class="help">{{ t().rows.apiHelp }}</dd>
           </div>
+        </dl>
+
+        <p class="section mono">⚙ {{ t().hood }}</p>
+        <dl class="rows">
+          <div class="row">
+            <dt>{{ t().aws }}</dt>
+            <dd class="chips-row">
+              @for (s of services; track s) { <span class="svc mono">{{ s }}</span> }
+            </dd>
+            <dd class="help">{{ t().awsHelp }}</dd>
+          </div>
           <div class="row">
             <dt>{{ t().rows.server }}</dt>
             <dd><span class="ok">●</span> {{ t().rows.serverValue }}</dd>
             <dd class="help">{{ t().rows.serverHelp }}</dd>
+          </div>
+          <div class="row">
+            <dt>{{ t().iac }}</dt>
+            <dd class="facts">
+              @for (f of t().iacFacts; track f) { <span><span class="ok">✓</span> {{ f }}</span> }
+            </dd>
+          </div>
+          <div class="row">
+            <dt>{{ t().security }}</dt>
+            <dd class="facts">
+              @for (f of t().securityFacts; track f) { <span><span class="ok">✓</span> {{ f }}</span> }
+            </dd>
+          </div>
+          <div class="row">
+            <dt>{{ t().cost }}</dt>
+            <dd>{{ t().costValue }}</dd>
+            <dd class="help">{{ t().costHelp }}</dd>
           </div>
           <div class="row">
             <dt>{{ t().rows.version }}</dt>
@@ -138,7 +189,7 @@ const COPY = {
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
     .pill--up .dot { background: var(--accent); box-shadow: 0 0 0 0 rgb(182 243 92 / 0.6); animation: pulse 2s infinite; }
     .pill--down .dot { background: #ff6b6b; }
-    .popover { position: absolute; top: calc(100% + 10px); left: 0; z-index: 50; width: min(420px, 92vw); padding: 18px 20px; border-radius: 14px; border: 1px solid var(--border-strong); background: var(--bg-raised); box-shadow: 0 18px 50px rgb(0 0 0 / 0.45); display: flex; flex-direction: column; gap: 14px; }
+    .popover { position: absolute; top: calc(100% + 10px); left: 0; z-index: 50; width: min(460px, 92vw); max-height: min(78vh, 720px); overflow-y: auto; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--border-strong); background: var(--bg-raised); box-shadow: 0 18px 50px rgb(0 0 0 / 0.45); display: flex; flex-direction: column; gap: 14px; }
     .head p { margin: 0; }
     .title { font-size: 17px; }
     .rows { margin: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -147,6 +198,11 @@ const COPY = {
     dt { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     dd { margin: 0; color: var(--text); font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     dd a { color: var(--accent-2); }
+    .section { margin: 4px 0 -4px; font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+    .chips-row { gap: 6px; }
+    .svc { font-size: 11px; font-weight: 400; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--accent-2); }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 13px; font-weight: 400; }
+    @media (max-width: 480px) { .facts { grid-template-columns: 1fr; } }
     .help { margin: 0; font-size: 12px; font-weight: 400; color: var(--muted); }
     .bar { width: 90px; height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; }
     .bar span { display: block; height: 100%; background: var(--accent); }
@@ -164,6 +220,7 @@ export class LiveStatus {
   private readonly i18n = inject(I18n);
   protected readonly t = computed(() => COPY[this.i18n.lang()]);
   protected readonly build = BUILD;
+  protected readonly services = ['CloudFront', 'S3', 'API Gateway', 'Lambda', 'DynamoDB', 'ECR', 'ACM', 'IAM', 'CloudWatch'];
   protected readonly envLabel = computed(() => this.t().env[BUILD.env] || BUILD.env);
   protected readonly builtAt = computed(() =>
     BUILD.builtAt

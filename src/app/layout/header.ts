@@ -33,8 +33,8 @@ const COPY = {
     </header>
   `,
   styles: `
-    .site-header { border-bottom: 1px solid var(--border); }
-    .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
+    .site-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--border); background: rgb(11 15 20 / 0.78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding-block: 12px; }
     .brand { display: flex; align-items: center; gap: 14px; }
     .logo { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--text); text-decoration: none; }
     .nav__links { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px; }
