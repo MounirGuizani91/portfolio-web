@@ -45,9 +45,9 @@ const COPY = {
     iac: 'Infrastructure as Code',
     iacFacts: ['100 % Terraform + Terragrunt', '2 environnements : dev, prod', 'Dérive vérifiée chaque nuit', 'State S3 verrouillé'],
     security: 'Sécurité',
-    securityFacts: ['Aucune clé AWS stockée (OIDC)', 'Bucket S3 privé', 'TLS 1.2+', 'Image scannée à chaque build'],
+    securityFacts: ['Aucune clé AWS stockée (OIDC)', 'Bucket S3 privé', 'HTTPS partout', 'Image scannée à chaque build'],
     cost: 'Coût',
-    costValue: 'Budget plafonné à 5 $/mois, alerte e-mail',
+    costValue: 'Budget AWS de 5 $/mois sous surveillance, alerte e-mail',
     costHelp: 'Tout est serverless : rien ne tourne entre deux visites.',
   },
   en: {
@@ -79,9 +79,9 @@ const COPY = {
     iac: 'Infrastructure as Code',
     iacFacts: ['100% Terraform + Terragrunt', '2 environments: dev, prod', 'Nightly drift detection', 'Locked S3 state'],
     security: 'Security',
-    securityFacts: ['No stored AWS key (OIDC)', 'Private S3 bucket', 'TLS 1.2+', 'Image scanned on every build'],
+    securityFacts: ['No stored AWS key (OIDC)', 'Private S3 bucket', 'HTTPS everywhere', 'Image scanned on every build'],
     cost: 'Cost',
-    costValue: 'Budget capped at $5/month, email alert',
+    costValue: 'AWS budget of $5/month under watch, email alert',
     costHelp: 'Fully serverless: nothing runs between two visits.',
   },
 };
