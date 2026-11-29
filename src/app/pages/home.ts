@@ -1,31 +1,71 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContentService, formatDay, formatMonth } from '../content/content.service';
-import { SKILL_AREAS, SkillArea } from '../content/skills';
+import { SKILL_AREAS_EN, SKILL_AREAS_FR } from '../content/skills';
+import { I18n, LocalizePipe } from '../i18n/i18n';
 import { SeoService } from '../shared/seo.service';
 import { TagList } from '../shared/tag-list';
 
+const COPY = {
+  fr: {
+    title: ['Mounir Guizani.', 'Je construis des applis', 'qui tiennent en prod.'],
+    lead: "Ingénieur Full Stack senior, spécialiste du back-end Java. Dix ans à concevoir et moderniser des systèmes à forte volumétrie dans la banque, le refinancement, la titrisation et l'assurance. Microservices, Angular et serverless AWS, avec une culture de l'infra as code et de la livraison continue.",
+    seeMissions: 'Voir mes missions',
+    contact: 'Me contacter',
+    pickArea: 'Choisir une rubrique',
+    hint: 'Cliquez sur une rubrique pour voir le détail',
+    statsLabel: 'En chiffres',
+    years: "Années d'expérience",
+    missions: 'Missions',
+    sectors: "Secteurs d'activité",
+    techs: 'Technos utilisées en mission',
+    careerTitle: 'Mon parcours, commit par commit',
+    at: 'chez',
+    readMore: 'Lire la fiche →',
+    latest: 'Derniers articles',
+    cta: 'On construit quelque chose ensemble',
+    seeProjects: 'Voir les projets',
+    seo: 'Ingénieur Full Stack senior Java · Angular · AWS : dix ans de systèmes à forte volumétrie dans la banque et l’assurance. Missions, projets et articles.',
+  },
+  en: {
+    title: ['Mounir Guizani.', 'I build applications', 'that hold up in production.'],
+    lead: 'Senior Full Stack Engineer specialised in Java back-ends. Ten years designing and modernising high-volume systems in banking, refinancing, securitisation and insurance. Microservices, Angular and AWS serverless, with an infrastructure-as-code and continuous-delivery mindset.',
+    seeMissions: 'See my missions',
+    contact: 'Contact me',
+    pickArea: 'Pick an area',
+    hint: 'Click an area to see the details',
+    statsLabel: 'In numbers',
+    years: 'Years of experience',
+    missions: 'Missions',
+    sectors: 'Industries',
+    techs: 'Technologies used on missions',
+    careerTitle: 'My career, commit by commit',
+    at: 'at',
+    readMore: 'Read more →',
+    latest: 'Latest articles',
+    cta: "Let's build something together",
+    seeProjects: 'See the projects',
+    seo: 'Senior Full Stack Engineer, Java · Angular · AWS: ten years of high-volume systems in banking and insurance. Missions, projects and articles.',
+  },
+};
+
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TagList],
+  imports: [RouterLink, TagList, LocalizePipe],
   template: `
     <!-- HERO -->
     <section class="container hero">
       <div class="hero__text">
         <p class="mono accent">$ whoami<span class="cursor">_</span></p>
         <h1 class="display">
-          Mounir Guizani.<br />
-          <span class="muted">Je construis des applis</span><br />
-          qui tiennent en prod.
+          {{ t().title[0] }}<br />
+          <span class="muted">{{ t().title[1] }}</span><br />
+          {{ t().title[2] }}
         </h1>
-        <p class="lead">
-          Ingénieur Full Stack senior, spécialiste du back-end Java. Dix ans à concevoir et moderniser
-          des systèmes à forte volumétrie dans la banque, le refinancement, la titrisation et l'assurance.
-          Microservices, Angular et serverless AWS, avec une culture de l'infra as code et de la livraison continue.
-        </p>
+        <p class="lead">{{ t().lead }}</p>
         <div class="actions">
-          <a routerLink="/missions" class="btn btn--primary">Voir mes missions</a>
-          <a routerLink="/contact" class="btn">Me contacter</a>
+          <a [routerLink]="'/missions' | l" class="btn btn--primary">{{ t().seeMissions }}</a>
+          <a [routerLink]="'/contact' | l" class="btn">{{ t().contact }}</a>
         </div>
       </div>
 
@@ -44,7 +84,7 @@ import { TagList } from '../shared/tag-list';
             <strong>Mounir</strong>
             <span class="mono">status: Running</span>
           </div>
-          @for (node of nodes; track node.area.id) {
+          @for (node of nodes(); track node.area.id) {
             <button type="button" class="graph__node" [class.graph__node--active]="node.area.id === active().id"
                     [attr.aria-pressed]="node.area.id === active().id" aria-controls="skill-panel"
                     [style.left.px]="node.x" [style.top.px]="node.y" [style.width.px]="node.w"
@@ -55,15 +95,15 @@ import { TagList } from '../shared/tag-list';
           }
         </div>
 
-        <div class="skills__tabs" role="group" aria-label="Choisir une rubrique">
-          @for (area of areas; track area.id) {
+        <div class="skills__tabs" role="group" [attr.aria-label]="t().pickArea">
+          @for (area of areas(); track area.id) {
             <button type="button" class="chip" [class.chip--active]="area.id === active().id"
                     [attr.aria-pressed]="area.id === active().id" (click)="select(area.id)">{{ area.label }}</button>
           }
         </div>
 
         <div id="skill-panel" class="panel" aria-live="polite">
-          <p class="mono small panel__cmd"><span class="accent">$</span> mounir describe {{ active().id }}</p>
+          <p class="mono small panel__cmd">$ mounir describe {{ active().id }}</p>
           <p class="panel__summary">{{ active().summary }}</p>
           @for (group of active().groups; track group.name) {
             <div class="panel__group">
@@ -75,24 +115,25 @@ import { TagList } from '../shared/tag-list';
               </ul>
             </div>
           }
+          <p class="mono small muted panel__hint">↑ {{ t().hint }}</p>
         </div>
       </div>
     </section>
 
     <!-- CHIFFRES (calculés à partir du vrai contenu) -->
-    <section class="strip" aria-label="En chiffres">
+    <section class="strip" [attr.aria-label]="t().statsLabel">
       <div class="container strip__grid">
-        <div><p class="eyebrow">Missions</p><p class="stat accent">{{ content.missions.length }}</p></div>
-        <div><p class="eyebrow">Projets</p><p class="stat">{{ content.projects.length }}</p></div>
-        <div><p class="eyebrow">Articles</p><p class="stat">{{ content.articles.length }}</p></div>
-        <div><p class="eyebrow">Technos utilisées en mission</p><p class="stat">{{ content.missionTags().length }}</p></div>
+        <div><p class="eyebrow">{{ t().years }}</p><p class="stat accent">{{ content.yearsOfExperience() }}+</p></div>
+        <div><p class="eyebrow">{{ t().missions }}</p><p class="stat">{{ content.missions.length }}</p></div>
+        <div><p class="eyebrow">{{ t().sectors }}</p><p class="stat">{{ content.sectorCount() }}</p></div>
+        <div><p class="eyebrow">{{ t().techs }}</p><p class="stat">{{ content.missionTags().length }}</p></div>
       </div>
     </section>
 
     <!-- PARCOURS EN GIT LOG -->
     <section class="container section">
       <p class="mono accent">$ git log --career</p>
-      <h2 class="h2">Mon parcours, commit par commit</h2>
+      <h2 class="h2">{{ t().careerTitle }}</h2>
       <ol class="gitlog">
         @for (m of content.missions; track m.slug; let first = $first; let last = $last) {
           <li class="gitlog__item">
@@ -103,11 +144,11 @@ import { TagList } from '../shared/tag-list';
             </p>
             <p class="gitlog__msg mono">
               <span class="accent">{{ first ? 'release:' : last ? 'init:' : 'feat:' }}</span>
-              {{ m.role }} chez {{ m.client }}
+              {{ m.role }} {{ t().at }} {{ m.client }}
             </p>
             <p class="soft">{{ m.summary }}</p>
             <app-tag-list [tags]="m.stack ?? []" />
-            <a [routerLink]="['/missions', m.slug]" class="link">Lire la fiche →</a>
+            <a [routerLink]="('/missions/' + m.slug) | l" class="link">{{ t().readMore }}</a>
           </li>
         }
       </ol>
@@ -116,10 +157,10 @@ import { TagList } from '../shared/tag-list';
     <!-- DERNIERS ARTICLES -->
     @if (content.articles.length) {
       <section class="container section">
-        <h2 class="h2">Derniers articles</h2>
+        <h2 class="h2">{{ t().latest }}</h2>
         <div class="cards">
           @for (a of content.articles.slice(0, 3); track a.slug) {
-            <a class="card" [routerLink]="['/articles', a.slug]">
+            <a class="card" [routerLink]="('/articles/' + a.slug) | l">
               <p class="eyebrow accent">{{ day(a.publishedAt) }} · {{ a.readingTime }} min</p>
               <h3 class="h3">{{ a.title }}</h3>
               <p class="soft">{{ a.excerpt }}</p>
@@ -131,10 +172,10 @@ import { TagList } from '../shared/tag-list';
 
     <!-- CONTACT -->
     <section class="container section cta">
-      <h2 class="display">On construit quelque chose ensemble<span class="accent">?</span></h2>
+      <h2 class="display">{{ t().cta }}<span class="accent">?</span></h2>
       <div class="actions">
-        <a routerLink="/contact" class="btn btn--primary">Me contacter</a>
-        <a routerLink="/projets" class="btn">Voir les projets</a>
+        <a [routerLink]="'/contact' | l" class="btn btn--primary">{{ t().contact }}</a>
+        <a [routerLink]="'/projets' | l" class="btn">{{ t().seeProjects }}</a>
       </div>
     </section>
   `,
@@ -145,7 +186,7 @@ import { TagList } from '../shared/tag-list';
     .cursor { animation: blink 1s steps(1) infinite; }
 
     .skills { width: 560px; max-width: 100%; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
-    .graph { position: relative; width: 560px; height: 420px; max-width: 100%; }
+    .graph { position: relative; width: 560px; height: 500px; max-width: 100%; }
     .graph__link { position: absolute; background: var(--border-strong); transition: background 0.2s; }
     .graph__link--active { background: var(--accent); }
     .graph__center { position: absolute; left: 200px; top: 170px; width: 160px; height: 80px; border-radius: 14px; background: var(--accent); color: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; animation: ring 2.4s ease-out infinite; }
@@ -161,10 +202,12 @@ import { TagList } from '../shared/tag-list';
 
     .skills__tabs { display: none; flex-wrap: wrap; gap: 8px; }
     .panel { border: 1px solid var(--border-strong); background: var(--surface); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-height: 236px; box-sizing: border-box; }
-    .panel__cmd { margin: 0; color: var(--muted); }
+    .panel { border-color: rgb(182 243 92 / 0.35); }
+    .panel__cmd { margin: 0; color: var(--accent); font-weight: 500; }
     .panel__summary { margin: 0; color: var(--text); }
     .panel__group { display: flex; flex-direction: column; gap: 6px; }
     .panel__group .eyebrow { margin: 0; }
+    .panel__hint { margin: 0; }
     .panel__items { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
     .panel__items li { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text); animation: pop 0.25s ease-out both; }
     .graph__packet { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
@@ -195,25 +238,28 @@ import { TagList } from '../shared/tag-list';
 })
 export class Home {
   protected readonly content = inject(ContentService);
-  protected readonly month = formatMonth;
-  protected readonly day = formatDay;
+  private readonly i18n = inject(I18n);
+  protected readonly t = computed(() => COPY[this.i18n.lang()]);
+  protected readonly month = (v?: string | null) => formatMonth(v, this.i18n.lang());
+  protected readonly day = (v: string) => formatDay(v, this.i18n.lang());
 
-  protected readonly areas = SKILL_AREAS;
-  private readonly selected = signal(SKILL_AREAS[0].id);
-  protected readonly active = computed(() => SKILL_AREAS.find((a) => a.id === this.selected()) ?? SKILL_AREAS[0]);
+  protected readonly areas = computed(() => (this.i18n.lang() === 'en' ? SKILL_AREAS_EN : SKILL_AREAS_FR));
+  private readonly selected = signal(SKILL_AREAS_FR[0].id);
+  protected readonly active = computed(() => this.areas().find((a) => a.id === this.selected()) ?? this.areas()[0]);
 
-  private static area(id: string): SkillArea {
-    return SKILL_AREAS.find((a) => a.id === id)!;
-  }
-
-  protected readonly nodes = [
-    { area: Home.area('java'), x: 20, y: 20, w: 150 },
-    { area: Home.area('front'), x: 390, y: 20, w: 150 },
-    { area: Home.area('devops'), x: 0, y: 182, w: 140 },
-    { area: Home.area('data'), x: 420, y: 182, w: 140 },
-    { area: Home.area('cloud'), x: 20, y: 344, w: 150 },
-    { area: Home.area('agile'), x: 390, y: 344, w: 150 },
+  private static readonly layout = [
+    { id: 'java', x: 20, y: 20, w: 150 },
+    { id: 'front', x: 390, y: 20, w: 150 },
+    { id: 'devops', x: 0, y: 182, w: 140 },
+    { id: 'data', x: 420, y: 182, w: 140 },
+    { id: 'cloud', x: 20, y: 344, w: 150 },
+    { id: 'agile', x: 390, y: 344, w: 150 },
+    { id: 'iac', x: 205, y: 436, w: 150 },
   ];
+
+  protected readonly nodes = computed(() =>
+    Home.layout.map((n) => ({ ...n, area: this.areas().find((a) => a.id === n.id)! })),
+  );
 
   protected readonly links = [
     { area: 'devops', x: 140, y: 210, w: 60, h: 1 },
@@ -226,6 +272,7 @@ export class Home {
     { area: 'cloud', x: 170, y: 372, w: 70, h: 1 },
     { area: 'agile', x: 320, y: 250, w: 1, h: 122 },
     { area: 'agile', x: 320, y: 372, w: 70, h: 1 },
+    { area: 'iac', x: 280, y: 250, w: 1, h: 186 },
   ];
 
   protected select(id: string): void {
@@ -233,9 +280,6 @@ export class Home {
   }
 
   constructor() {
-    inject(SeoService).set(
-      '',
-      'Ingénieur Full Stack senior Java · Angular · AWS : dix ans de systèmes à forte volumétrie dans la banque et l’assurance. Missions, projets et articles.',
-    );
+    inject(SeoService).set('', this.t().seo);
   }
 }
