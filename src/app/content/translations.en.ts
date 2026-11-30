@@ -1551,3 +1551,456 @@ ARTICLES_EN['scrum-kanban-difference-simple'] = {
 </ul>
 `,
 };
+
+ARTICLES_EN['kubernetes-mvp-manifests-helm'] = {
+  title: 'Kubernetes MVP: the right objects, dev and prod, from manifests to Helm',
+  excerpt: 'About ten object types are enough to deploy an API properly. The MVP manifests, what changes between dev and prod, then Helm for one template and values per environment.',
+  html: `<p>To deploy an API on Kubernetes, you do not need to know the fifty object types of the API. A solid MVP uses about ten. Here is the approach I apply: the right object types, clear YAML manifests, then Helm to manage <strong>dev</strong> and <strong>prod</strong> without duplication. Example: a Spring Boot API.</p>
+<h2>The essential object types</h2>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>What it does</th>
+<th>In the MVP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Namespace</strong></td>
+<td>isolates an environment or a team</td>
+<td>one per environment: <code>app-dev</code>, <code>app-prod</code></td>
+</tr>
+<tr>
+<td><strong>Deployment</strong></td>
+<td>runs N identical pods and updates them without downtime</td>
+<td>yes, the core of the application</td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>a stable address in front of short-lived pods</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><strong>ConfigMap</strong></td>
+<td>non-sensitive configuration</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><strong>Secret</strong></td>
+<td>passwords, keys, tokens</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><strong>Ingress</strong></td>
+<td>exposes the API over HTTP(S) with a domain name</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><strong>HorizontalPodAutoscaler</strong></td>
+<td>adjusts the number of pods to the load</td>
+<td>in prod</td>
+</tr>
+<tr>
+<td><strong>PodDisruptionBudget</strong></td>
+<td>keeps pods alive during maintenance</td>
+<td>in prod</td>
+</tr>
+<tr>
+<td><strong>ServiceAccount</strong></td>
+<td>the pod's identity (cloud access, permissions)</td>
+<td>as soon as you call AWS or the Kubernetes API</td>
+</tr>
+</tbody>
+</table>
+<h3>Picking the right workload type</h3>
+<ul>
+<li><strong>Deployment</strong>: a stateless application (REST API, front-end). That is 90% of cases.</li>
+<li><strong>StatefulSet</strong>: pods with a stable identity and disk (database, Kafka). For an MVP, I prefer a managed database (RDS, Cloud SQL) over a database inside the cluster.</li>
+<li><strong>DaemonSet</strong>: one pod on every node (log or monitoring agent).</li>
+<li><strong>Job</strong> / <strong>CronJob</strong>: a task that finishes, one-off or scheduled (Spring Batch job, purge).</li>
+</ul>
+<h3>Picking the right Service type</h3>
+<ul>
+<li><strong>ClusterIP</strong> (default): reachable only inside the cluster. The right choice behind an Ingress.</li>
+<li><strong>NodePort</strong>: a port opened on every node. Handy locally, rarely in prod.</li>
+<li><strong>LoadBalancer</strong>: creates one cloud load balancer per Service. Simple, but one load balancer per application quickly gets expensive: a shared Ingress is cheaper.</li>
+</ul>
+<h2>The MVP manifests</h2>
+<p>The <strong>Deployment</strong>, with what prod needs from day one: requests and limits, health probes, and an image identified by an immutable tag.</p>
+<pre><code class="language-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  labels: { app: orders-api }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: orders-api }
+  template:
+    metadata:
+      labels: { app: orders-api }
+    spec:
+      containers:
+        - name: orders-api
+          image: registry.example.com/orders-api:1.4.2
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef: { name: orders-api-config }
+            - secretRef: { name: orders-api-secrets }
+          resources:
+            requests: { cpu: &quot;250m&quot;, memory: &quot;512Mi&quot; }
+            limits: { memory: &quot;512Mi&quot; }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            initialDelaySeconds: 30
+</code></pre>
+<p>The <strong>Service</strong> and the <strong>Ingress</strong>:</p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api
+spec:
+  selector: { app: orders-api }
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: orders-api
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: api.dev.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: orders-api, port: { number: 80 } }
+</code></pre>
+<p>And the configuration:</p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-api-config
+data:
+  SPRING_PROFILES_ACTIVE: &quot;k8s&quot;
+  LOGGING_LEVEL_ROOT: &quot;INFO&quot;
+</code></pre>
+<p>Three rules I never compromise on:</p>
+<ul>
+<li><strong>Separate probes.</strong> Readiness takes the pod out of traffic while it is not ready; liveness restarts it if it is stuck. Spring Boot Actuator exposes both.</li>
+<li><strong>Realistic requests.</strong> The scheduler places pods, and the HPA computes load, from them.</li>
+<li><strong>Never the <code>latest</code> tag.</strong> You must always know which version is running, and be able to go back to the previous one.</li>
+</ul>
+<h2>Dev and prod: what really changes</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dev</th>
+<th>Prod</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Replicas</td>
+<td>1</td>
+<td>at least 2, then HPA</td>
+</tr>
+<tr>
+<td>Resources</td>
+<td>small</td>
+<td>sized after a load test</td>
+</tr>
+<tr>
+<td>Autoscaling</td>
+<td>no</td>
+<td>HPA (and a node autoscaler)</td>
+</tr>
+<tr>
+<td>PodDisruptionBudget</td>
+<td>no</td>
+<td><code>minAvailable: 1</code></td>
+</tr>
+<tr>
+<td>Domain name</td>
+<td><code>api.dev.example.com</code></td>
+<td><code>api.example.com</code></td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>DEBUG allowed</td>
+<td>INFO</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>test values</td>
+<td>a secrets manager (AWS Secrets Manager, Vault)</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>the same</td>
+<td><strong>the same</strong>, promoted after validation in dev</td>
+</tr>
+</tbody>
+</table>
+<p>The last line is key: you do not rebuild the image for prod. You deploy <strong>exactly</strong> the one that was tested in dev.</p>
+<h2>The copy-paste manifests problem</h2>
+<p>With raw YAML, you end up with <code>dev/</code> and <code>prod/</code> folders that are almost identical. A fix made on one side is forgotten on the other, and the environments drift without anyone noticing. You need <strong>one template</strong> and <strong>values per environment</strong>. That is exactly what Helm does.</p>
+<h2>Helm: one chart, values per environment</h2>
+<p>A Helm chart is a folder of parameterised manifests:</p>
+<pre><code class="language-text">orders-api/
+  Chart.yaml
+  values.yaml          # defaults
+  values-dev.yaml      # dev overrides
+  values-prod.yaml     # prod overrides
+  templates/
+    deployment.yaml
+    service.yaml
+    ingress.yaml
+    configmap.yaml
+    hpa.yaml
+    pdb.yaml
+</code></pre>
+<p>In the templates, values replace whatever changes:</p>
+<pre><code class="language-yaml">spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  template:
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: &quot;{{ .Values.image.repository }}:{{ .Values.image.tag }}&quot;
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+</code></pre>
+<p>And each environment only describes its differences:</p>
+<pre><code class="language-yaml"># values-prod.yaml
+replicaCount: 2
+resources:
+  requests: { cpu: &quot;500m&quot;, memory: &quot;1Gi&quot; }
+  limits: { memory: &quot;1Gi&quot; }
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 70
+podDisruptionBudget:
+  enabled: true
+ingress:
+  host: api.example.com
+</code></pre>
+<p>Deploying becomes a single command, identical everywhere:</p>
+<pre><code class="language-bash">helm upgrade --install orders-api ./orders-api \\
+  --namespace app-prod \\
+  -f values-prod.yaml \\
+  --set image.tag=1.4.2 \\
+  --atomic --wait
+</code></pre>
+<ul>
+<li><code>upgrade --install</code> creates the release the first time, then updates it.</li>
+<li><code>--atomic</code> automatically rolls back a failed deployment: prod stays on the previous version.</li>
+<li><code>helm rollback orders-api</code> returns to the previous version in one command.</li>
+<li><code>helm lint</code> and <code>helm template</code> check the rendering in CI, before any deployment.</li>
+</ul>
+<h2>The pipeline that goes with it</h2>
+<ol>
+<li>CI builds the image <strong>once</strong>, scans it and pushes it with an immutable tag (the commit SHA).</li>
+<li>Deploy to <strong>dev</strong>: <code>helm upgrade --install ... -f values-dev.yaml --set image.tag=&lt;sha&gt;</code>.</li>
+<li>Automated tests on dev.</li>
+<li>Manual approval, then <strong>same image, same chart</strong> in prod with <code>values-prod.yaml</code>.</li>
+</ol>
+<p>It is the same principle as for this portfolio: build once, promote from dev to prod after validation.</p>
+<h2>Classic pitfalls</h2>
+<ul>
+<li><strong>Plain-text secrets in <code>values.yaml</code></strong>, committed to git. Use a secrets manager, injected at deploy time.</li>
+<li><strong>Forgetting the readiness probe</strong>: traffic reaches a JVM that is still starting, and the first requests fail.</li>
+<li><strong>Setting <code>replicas</code> and enabling the HPA at the same time</strong>: they fight on every deployment. The template above only sets <code>replicas</code> without autoscaling.</li>
+<li><strong>An overly generic chart</strong>: one simple, readable chart per application beats a super-chart nobody dares to touch.</li>
+</ul>
+<h2>In short</h2>
+<ul>
+<li>A Kubernetes MVP fits in about ten object types: Deployment, Service, ConfigMap, Secret, Ingress, plus HPA and PDB in prod.</li>
+<li>The right type matters: Deployment for the application, Job for batch, ClusterIP behind an Ingress.</li>
+<li>Dev and prod differ by <strong>values</strong>, not by manifests.</li>
+<li>Helm brings one template, atomic deployments and a one-command rollback.</li>
+<li>Build the image once, promote it from dev to prod.</li>
+</ul>
+`,
+};
+
+ARTICLES_EN['postgresql-parallelisme-requetes-pg19'] = {
+  title: 'PostgreSQL: query parallelism, up to version 19',
+  excerpt: 'Leader, workers and Gather node: how PostgreSQL splits a large read, how to tune it without hurting OLTP, and what PostgreSQL 18 and 19 bring.',
+  html: `<p>A reporting query that reads 50 million rows should not keep a single core busy while the other seven wait. That is what PostgreSQL <strong>parallelism</strong> is for: splitting the work across several processes. Here is how it works, how to tune it, and what <strong>PostgreSQL 18</strong> and <strong>PostgreSQL 19</strong>, released on 19 November 2026, bring to it.</p>
+<h2>The principle: a leader and workers</h2>
+<p>When the planner estimates that a query is heavy enough, it builds a <strong>parallel</strong> plan:</p>
+<ul>
+<li>the session's process, the <strong>leader</strong>, starts <strong>workers</strong>;</li>
+<li>each worker handles part of the data (a so-called "partial" plan);</li>
+<li>a <strong>Gather</strong> node (or <strong>Gather Merge</strong> to keep an ordering) collects the results.</li>
+</ul>
+<pre><code class="language-text">Finalize Aggregate
+  -&gt;  Gather
+        Workers Planned: 4
+        Workers Launched: 4
+        -&gt;  Partial Aggregate
+              -&gt;  Parallel Seq Scan on orders
+                    Filter: (created_at &gt;= '2026-01-01')
+</code></pre>
+<p>Always compare <strong>Workers Planned</strong> with <strong>Workers Launched</strong>: if fewer workers were launched than planned, the server had run out of room.</p>
+<h2>What can run in parallel</h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Since</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequential scan, aggregates</td>
+<td>PostgreSQL 9.6</td>
+</tr>
+<tr>
+<td>B-tree index scan, bitmap scan, merge join</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Shared hash join, B-tree <code>CREATE INDEX</code>, <code>Append</code></td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>VACUUM (PARALLEL n)</code> on indexes</td>
+<td>13</td>
+</tr>
+<tr>
+<td><code>SELECT DISTINCT</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>FULL</code> and <code>RIGHT</code> hash joins</td>
+<td>16</td>
+</tr>
+<tr>
+<td>BRIN <code>CREATE INDEX</code></td>
+<td>17</td>
+</tr>
+<tr>
+<td>GIN <code>CREATE INDEX</code> (JSONB, full-text search)</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Autovacuum of indexes, TID range scans</td>
+<td><strong>19</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>The settings that matter</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_worker_processes</code></td>
+<td>8</td>
+<td>cap on all of the server's background processes</td>
+</tr>
+<tr>
+<td><code>max_parallel_workers</code></td>
+<td>8</td>
+<td>cap on parallel workers running at the same time</td>
+</tr>
+<tr>
+<td><code>max_parallel_workers_per_gather</code></td>
+<td>2</td>
+<td>workers per Gather node, so per query</td>
+</tr>
+<tr>
+<td><code>max_parallel_maintenance_workers</code></td>
+<td>2</td>
+<td>workers for <code>CREATE INDEX</code> and <code>VACUUM</code></td>
+</tr>
+<tr>
+<td><code>min_parallel_table_scan_size</code></td>
+<td>8 MB</td>
+<td>below this, no parallel table scan</td>
+</tr>
+<tr>
+<td><code>parallel_setup_cost</code></td>
+<td>1000</td>
+<td>estimated cost of starting the workers</td>
+</tr>
+<tr>
+<td><code>parallel_tuple_cost</code></td>
+<td>0.1</td>
+<td>estimated cost of passing one row to the leader</td>
+</tr>
+</tbody>
+</table>
+<p>The number of workers grows with table size: one more each time the table triples, capped by <code>max_parallel_workers_per_gather</code>. To force a value on a large table:</p>
+<pre><code class="language-sql">ALTER TABLE orders SET (parallel_workers = 6);
+</code></pre>
+<p>And for a one-off job, raise it in the session only:</p>
+<pre><code class="language-sql">SET max_parallel_workers_per_gather = 6;
+SET max_parallel_maintenance_workers = 4;
+CREATE INDEX idx_orders_payload ON orders USING gin (payload);
+</code></pre>
+<h2>When PostgreSQL refuses to go parallel</h2>
+<ul>
+<li><strong>Writes</strong>: <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> and <code>MERGE</code> are not parallelised. A useful exception: the read part of <code>CREATE TABLE ... AS SELECT</code> and <code>REFRESH MATERIALIZED VIEW</code> can be.</li>
+<li><strong><code>PARALLEL UNSAFE</code> functions</strong>: by default, a user-defined function is considered unsafe. If the query uses one, the whole plan stays serial. Mark as <code>PARALLEL SAFE</code> the functions that really are.</li>
+<li><strong>Cursors</strong>, and queries run from some contexts (a function called row by row, for example).</li>
+<li><strong>Small tables</strong>: below <code>min_parallel_table_scan_size</code>, starting workers costs more than they save.</li>
+<li><strong>No room left</strong>: if all workers are already busy, the query runs with fewer workers, or alone.</li>
+</ul>
+<h2>OLTP or reporting: getting the dose right</h2>
+<p>Parallelism is built for <strong>large reads</strong>: reporting, exports, end-of-day checks, batch jobs. For a transactional API with hundreds of small queries per second, it brings nothing and can even hurt: each parallel query ties up several processes.</p>
+<p>My rule of thumb:</p>
+<ul>
+<li><strong>transactional</strong> database: keep <code>max_parallel_workers_per_gather</code> low (2, or even 0) and rely on good indexes;</li>
+<li><strong>analytical</strong> queries or batch jobs: raise the value for the session, role or database that runs them (<code>ALTER ROLE reporting SET max_parallel_workers_per_gather = 6</code>);</li>
+<li>in every case, <code>max_parallel_workers</code> should not exceed the number of cores really available.</li>
+</ul>
+<h2>PostgreSQL 18: asynchronous I/O</h2>
+<p>PostgreSQL 18 introduces an <strong>asynchronous I/O</strong> subsystem: instead of waiting for each disk read one after the other, the server issues several at once. It is not query parallelism, but the two complement each other: workers spend less time waiting on storage, especially on cloud disks with variable latency. The <code>io_method</code> setting chooses the mechanism (<code>worker</code> by default, <code>io_uring</code> on Linux, or <code>sync</code> for the old behaviour).</p>
+<p>PostgreSQL 18 also adds <strong>parallel builds for GIN indexes</strong>, widely used for JSONB and full-text search. They join B-tree and BRIN indexes.</p>
+<h2>PostgreSQL 19: maintenance goes parallel</h2>
+<p>PostgreSQL 19 brings parallelism to maintenance and refines the rest:</p>
+<ul>
+<li><strong>Parallel autovacuum</strong>: autovacuum can process a table's indexes with several workers. The cap is set with <code>autovacuum_max_parallel_workers</code> and, per table, with the <code>autovacuum_parallel_workers</code> storage parameter. A new scoring system also decides which tables to process first.</li>
+<li><strong>Parallel TID range scans</strong>: useful for slicing a very large table into physical chunks.</li>
+<li><strong>A shared vacuum budget</strong>: the leader and workers of a parallel <code>VACUUM</code> now share the <code>vacuum_cost_limit</code>. Before, each worker had its own budget, so a parallel vacuum could use several times the planned I/O. A consequence to know when upgrading: a parallel <code>VACUUM</code> with cost-based delay may run <strong>slower</strong> than before.</li>
+<li><strong>I/O workers that adapt</strong>: with <code>io_method = worker</code>, their number now varies automatically between <code>io_min_workers</code> and <code>io_max_workers</code>. The old <code>io_workers</code> setting is removed: take it out of your configuration files before upgrading.</li>
+<li><strong>More visibility</strong>: <code>EXPLAIN (ANALYZE, IO)</code> shows asynchronous I/O activity, and <code>VACUUM (VERBOSE)</code> reports the memory and parallelism used.</li>
+</ul>
+<h2>My checklist</h2>
+<ol>
+<li>Read the plan with <code>EXPLAIN (ANALYZE, BUFFERS)</code>: is there a <code>Gather</code>? How many workers were launched?</li>
+<li>Check that the functions used are <code>PARALLEL SAFE</code>.</li>
+<li>Tune parallelism <strong>per workload</strong> (role, session) rather than globally.</li>
+<li>Keep <code>max_parallel_workers</code> below the number of cores, taking concurrent connections into account.</li>
+<li>Before moving to 19: remove <code>io_workers</code>, time your parallel <code>VACUUM</code> runs, and enable parallel autovacuum on large, heavily indexed tables.</li>
+</ol>
+<h2>In short</h2>
+<ul>
+<li>Parallelism splits a large read between a leader and workers, collected by a Gather node.</li>
+<li>It serves reporting and batch jobs, not small transactional queries.</li>
+<li>The key settings: <code>max_parallel_workers_per_gather</code>, <code>max_parallel_workers</code> and per-table <code>parallel_workers</code>.</li>
+<li>PostgreSQL 18 adds asynchronous I/O and parallel GIN indexes; PostgreSQL 19 makes autovacuum parallel and scales the number of I/O workers on its own.</li>
+</ul>
+`,
+};
