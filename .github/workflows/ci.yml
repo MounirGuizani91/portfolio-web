@@ -1,0 +1,26 @@
+# CI : sur chaque pull request. Vérifie les types et construit le site (contenu d'exemple).
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Installation
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Vérification des types
+        run: npm run typecheck
+      - name: Build avec prérendu
+        run: npm run build
+      - name: Pages générées
+        run: find dist/portfolio-web/browser -name index.html | sort >> "$GITHUB_STEP_SUMMARY"
