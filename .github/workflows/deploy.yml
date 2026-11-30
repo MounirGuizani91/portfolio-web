@@ -35,7 +35,7 @@ jobs:
         env:
           API_URL: ${{ vars.API_URL }}
           DEPLOY_ENV: dev
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: https://dev.mounirguizani.is-a.dev
 
       - name: Build avec prérendu
         run: npm run build
@@ -69,7 +69,7 @@ jobs:
 
       - name: Vérification
         env:
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: https://dev.mounirguizani.is-a.dev
         run: |
           curl --silent --fail --max-time 15 "$SITE_URL/" > /dev/null
           # Une URL inconnue doit renvoyer la page 404 prérendue, avec le code 404
@@ -94,7 +94,7 @@ jobs:
         env:
           API_URL: ${{ vars.API_URL }}
           DEPLOY_ENV: prod
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: https://mounirguizani.is-a.dev
 
       - name: Build avec prérendu
         run: npm run build
@@ -128,7 +128,7 @@ jobs:
 
       - name: Vérification
         env:
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: https://mounirguizani.is-a.dev
         run: |
           curl --silent --fail --max-time 15 "$SITE_URL/" > /dev/null
           # Une URL inconnue doit renvoyer la page 404 prérendue, avec le code 404
