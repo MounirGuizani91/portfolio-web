@@ -155,16 +155,19 @@ export const MISSION_HIGHLIGHTS: Record<string, MissionHighlights> = {
   },
 };
 
-export type ProjectKind = 'academic' | 'perso';
+export type ProjectKind = 'internship' | 'academic' | 'perso';
 
-/** Nature des projets : stages de fin d'études en entreprise, ou projets personnels. */
-const ACADEMIC = new Set(['ibm-odm-outil-migration', 'orange-customer-care']);
+/** Nature des projets : stage de fin d'études en entreprise, projet académique ou projet personnel. */
+const INTERNSHIP = new Set(['ibm-odm-outil-migration', 'orange-customer-care']);
+const ACADEMIC = new Set(['tweetalytics', 'knn-content-addressable-network']);
 
 export function projectKind(slug: string): ProjectKind {
+  if (INTERNSHIP.has(slug)) return 'internship';
   return ACADEMIC.has(slug) ? 'academic' : 'perso';
 }
 
 export const PROJECT_KIND_LABEL: Record<ProjectKind, Bilingual<string>> = {
-  academic: { fr: "🎓 Stage de fin d'études", en: '🎓 Final-year internship' },
+  internship: { fr: "💼 Stage de fin d'études", en: '💼 Final-year internship' },
+  academic: { fr: '🎓 Projet académique', en: '🎓 Academic project' },
   perso: { fr: '⚡ Projet perso', en: '⚡ Personal project' },
 };

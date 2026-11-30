@@ -21,7 +21,7 @@ const COPY = {
     @if (project(); as p) {
       <section class="container page-head">
         <p class="mono muted small"><a [routerLink]="'/projets' | l" class="muted">{{ t().projects }}</a> / <span class="accent">{{ p.slug }}</span></p>
-        <span class="kind mono" [class.kind--academic]="kind() === 'academic'">{{ kindLabel() }}</span>
+        <span class="kind mono" [class.kind--academic]="kind() === 'academic'" [class.kind--internship]="kind() === 'internship'">{{ kindLabel() }}</span>
         <h1 class="display">{{ p.title }}</h1>
         <p class="lead">{{ p.summary }}</p>
         <app-tag-list [tags]="p.stack ?? []" />
@@ -60,6 +60,7 @@ const COPY = {
     .pre { white-space: pre-line; }
     .kind { font-size: 12px; padding: 3px 10px; border-radius: 999px; color: var(--accent); border: 1px solid rgb(182 243 92 / 0.45); }
     .kind--academic { color: var(--accent-2); border-color: rgb(92 200 243 / 0.45); }
+    .kind--internship { color: #f5b86b; border-color: rgb(245 184 107 / 0.45); }
     .diagram { padding-block: 16px 8px; }
   `,
 })

@@ -220,12 +220,12 @@ export const PROJECTS_EN: Record<string, ProjectEn> = {
   },
   "tweetalytics": {
     "title": "Tweetalytics: periodic analysis of the public Twitter stream, cloud native on AWS",
-    "summary": "Personal project: a cloud-native application that collects the public Twitter stream and produces analyses at regular intervals, hosted on AWS Elastic Beanstalk. My first step on AWS, back in 2015.",
+    "summary": "Academic project: a cloud-native application that collects the public Twitter stream and produces analyses at regular intervals, hosted on AWS Elastic Beanstalk. My first step on AWS, back in 2015.",
     "content": "The stakes\nTurn a continuous, massive data stream, the public Twitter stream, into usable information, without administering servers.\n\nThe solution\n• Continuous collection of the public stream through the Twitter API.\n• Periodic analysis jobs, developed in Java 7.\n• Hosting on AWS Elastic Beanstalk, which handles deployment, scaling and monitoring.\n• Build and packaging with Maven.\n\nWhat it demonstrates\nA cloud-native approach as early as 2015: designing the application for the cloud, delegating operations to a managed service, and processing streaming data. The starting point of my journey on AWS."
   },
   "knn-content-addressable-network": {
     "title": "Distributed kNN over a Content Addressable Network (CAN)",
-    "summary": "Personal project: computing the k nearest neighbours efficiently over a structured peer-to-peer network, from the baseline implementation to the optimised algorithm, measured on a computing grid. The same principles as the vector search used in AI today.",
+    "summary": "Academic project: computing the k nearest neighbours efficiently over a structured peer-to-peer network, from the baseline implementation to the optimised algorithm, measured on a computing grid. The same principles as the vector search used in AI today.",
     "content": "The stakes\nThe k-nearest-neighbours (kNN) join is costly: for every point of a set R, all the points of S must be compared. At large volumes, the computation must be distributed, and how data is organised across machines is what drives performance. kNN is at the heart of recommendation, similarity search and, today, the vector search used in AI.\n\nThe solution (October 2015 – February 2016)\n• Step 1: a baseline kNN over a Content Addressable Network (CAN), a distributed hash table that splits the space into zones assigned to peers.\n• Step 2: an optimised algorithm that uses the CAN zone structure to visit only the relevant zones.\n• Step 3: a benchmark in a distributed setting, on a computing grid.\n• Java 7 development, testing with JUnit.\n\nWhat it demonstrates\nSolid foundations in algorithms and distributed systems: data distribution, routing, trade-offs between accuracy and cost. The same principles as the MongoDB sharding or DynamoDB partitions I use today."
   },
   "orange-customer-care": {
