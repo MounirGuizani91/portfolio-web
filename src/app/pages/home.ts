@@ -9,8 +9,13 @@ import { TagList } from '../shared/tag-list';
 
 const COPY = {
   fr: {
-    title: ['Mounir Guizani.', 'Je construis des applis', 'qui tiennent en prod.'],
-    lead: "Ingénieur Full Stack senior, spécialiste du back-end Java. Dix ans à concevoir et moderniser des systèmes à forte volumétrie dans la banque, le refinancement, la titrisation et l'assurance. Microservices, Angular et serverless AWS, avec une culture de l'infra as code et de la livraison continue.",
+    title: ['Mounir Guizani.', 'Consultant senior Java & AWS.', 'Vos systèmes critiques entre de bonnes mains.'],
+    lead: "Depuis dix ans, je conçois, modernise et fais tourner les applications dont les banques et les assureurs ne peuvent pas se passer : des millions d'opérations par jour, aucune place pour l'à-peu-près. J'interviens de bout en bout, de l'architecture au back-end Java, du front Angular au cloud AWS, et je livre des systèmes fiables, mesurés et faciles à faire évoluer.",
+    proof: [
+      { value: '10 ans', label: 'banque, refinancement, assurance' },
+      { value: '~4 M / jour', label: 'créances traitées (Société Générale)' },
+      { value: '6 M', label: 'clients LCL sur les canaux digitaux' },
+    ],
     seeMissions: 'Voir mes missions',
     contact: 'Me contacter',
     pickArea: 'Choisir une rubrique',
@@ -26,11 +31,16 @@ const COPY = {
     latest: 'Derniers articles',
     cta: 'On construit quelque chose ensemble',
     seeProjects: 'Voir les projets',
-    seo: 'Ingénieur Full Stack senior Java · Angular · AWS : dix ans de systèmes à forte volumétrie dans la banque et l’assurance. Missions, projets et articles.',
+    seo: 'Consultant senior Java · Angular · AWS : dix ans de systèmes à forte volumétrie dans la banque et l’assurance. Missions, projets et articles.',
   },
   en: {
-    title: ['Mounir Guizani.', 'I build applications', 'that hold up in production.'],
-    lead: 'Senior Full Stack Engineer specialised in Java back-ends. Ten years designing and modernising high-volume systems in banking, refinancing, securitisation and insurance. Microservices, Angular and AWS serverless, with an infrastructure-as-code and continuous-delivery mindset.',
+    title: ['Mounir Guizani.', 'Senior Java & AWS consultant.', 'Your critical systems in safe hands.'],
+    lead: 'For ten years I have designed, modernised and run the applications that banks and insurers cannot do without: millions of operations a day and no room for guesswork. I work end to end, from architecture to the Java back-end, from the Angular front-end to the AWS cloud, and I deliver systems that are reliable, measured and easy to evolve.',
+    proof: [
+      { value: '10 years', label: 'banking, refinancing, insurance' },
+      { value: '~4M / day', label: 'receivables processed (Société Générale)' },
+      { value: '6M', label: 'LCL customers on digital channels' },
+    ],
     seeMissions: 'See my missions',
     contact: 'Contact me',
     pickArea: 'Pick an area',
@@ -46,7 +56,7 @@ const COPY = {
     latest: 'Latest articles',
     cta: "Let's build something together",
     seeProjects: 'See the projects',
-    seo: 'Senior Full Stack Engineer, Java · Angular · AWS: ten years of high-volume systems in banking and insurance. Missions, projects and articles.',
+    seo: 'Senior Java · Angular · AWS consultant: ten years of high-volume systems in banking and insurance. Missions, projects and articles.',
   },
 };
 
@@ -64,6 +74,11 @@ const COPY = {
           {{ t().title[2] }}
         </h1>
         <p class="lead">{{ t().lead }}</p>
+        <ul class="proof" role="list">
+          @for (p of t().proof; track p.value) {
+            <li><strong>{{ p.value }}</strong><span>{{ p.label }}</span></li>
+          }
+        </ul>
         <div class="actions">
           <a [routerLink]="'/missions' | l" class="btn btn--primary">{{ t().seeMissions }}</a>
           <a [routerLink]="'/contact' | l" class="btn">{{ t().contact }}</a>
@@ -186,6 +201,12 @@ const COPY = {
     .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-block: 96px 72px; }
     .hero__text { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero .display { text-wrap: balance; }
+    .hero .lead { text-align: left; -webkit-hyphens: manual; hyphens: manual; text-wrap: pretty; }
+    .proof { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .proof li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; background: rgb(255 255 255 / 0.02); text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+    .proof strong { font-family: var(--font-display); font-size: 22px; color: var(--text); white-space: nowrap; }
+    .proof span { font-size: 13px; line-height: 1.35; color: var(--muted); }
     .cursor { animation: blink 1s steps(1) infinite; }
 
     .skills { width: 560px; max-width: 100%; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
@@ -223,7 +244,7 @@ const COPY = {
     .graph__packet--alt { background: var(--accent-2); }
     .graph__packet--h { animation: packet-h 2.6s linear infinite; }
     .graph__packet--v { animation: packet-v 3.2s linear infinite; }
-    @media (max-width: 640px) { .hero { padding-block: 40px 48px; gap: 32px; } }
+    @media (max-width: 640px) { .hero { padding-block: 40px 48px; gap: 32px; } .hero .lead { font-size: 17px; line-height: 1.6; } .proof { grid-template-columns: 1fr; gap: 8px; } .proof li { flex-direction: row; align-items: baseline; gap: 12px; padding: 10px 14px; } .proof strong { font-size: 19px; min-width: 112px; } }
 
     .strip { border-block: 1px solid var(--border); background: var(--bg-raised); }
     .strip__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; padding-block: 28px; }

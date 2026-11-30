@@ -434,11 +434,13 @@ main th {
   -webkit-hyphens: manual;
   hyphens: manual;
 }
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   main p,
   main li,
   .lead,
   .soft {
     text-align: left;
+    -webkit-hyphens: manual;
+    hyphens: manual;
   }
 }
