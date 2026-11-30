@@ -1,0 +1,136 @@
+# CD : sur main, ou déclenché par le back-office quand du contenu est publié
+# (repository_dispatch "content-updated"). dev -> (validation) -> prod
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [content-updated]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: web-deploy
+  cancel-in-progress: true   # un nouveau contenu remplace le build en cours
+
+jobs:
+  deploy-dev:
+    name: Déploiement dev
+    runs-on: ubuntu-24.04
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Installation
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Récupération du contenu depuis l'API
+        run: npm run fetch-content
+        env:
+          API_URL: ${{ vars.API_URL }}
+          DEPLOY_ENV: dev
+          SITE_URL: https://dev.mounirguizani.is-a.dev
+
+      - name: Build avec prérendu
+        run: npm run build
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Envoi dans S3
+        working-directory: dist/portfolio-web/browser
+        env:
+          BUCKET: ${{ vars.S3_BUCKET }}
+        run: |
+          # 1. JS, CSS, médias : nom haché à chaque build -> cache d'un an.
+          #    Pas de --delete : un visiteur resté sur l'ancienne page doit encore trouver ses chunks.
+          aws s3 sync . "s3://$BUCKET" --exclude "*" --include "*.js" --include "*.css" --include "media/*" \
+            --cache-control "public, max-age=31536000, immutable"
+          # 2. Fichiers de public/ (favicon.svg, robots.txt) : nom fixe -> cache court
+          aws s3 sync . "s3://$BUCKET" --exclude "*.html" --exclude "*.js" --exclude "*.css" --exclude "media/*" \
+            --cache-control "public, max-age=3600"
+          # 3. Pages HTML en dernier : revalidées à chaque visite ; --delete retire les pages supprimées
+          aws s3 sync . "s3://$BUCKET" --delete --exclude "*" --include "*.html" \
+            --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+
+      - name: Invalidation CloudFront
+        run: |
+          ID=$(aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_ID }}" \
+            --paths "/*" --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "${{ vars.CLOUDFRONT_ID }}" --id "$ID"
+
+      - name: Vérification
+        env:
+          SITE_URL: https://dev.mounirguizani.is-a.dev
+        run: |
+          curl --silent --fail --max-time 15 "$SITE_URL/" > /dev/null
+          # Une URL inconnue doit renvoyer la page 404 prérendue, avec le code 404
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 15 "$SITE_URL/page-inexistante")" = "404"
+          echo "Site OK"
+
+  deploy-prod:
+    name: Déploiement prod
+    needs: deploy-dev
+    runs-on: ubuntu-24.04
+    environment: prod   # <- s'arrête et attend ta validation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Installation
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Récupération du contenu depuis l'API
+        run: npm run fetch-content
+        env:
+          API_URL: ${{ vars.API_URL }}
+          DEPLOY_ENV: prod
+          SITE_URL: https://mounirguizani.is-a.dev
+
+      - name: Build avec prérendu
+        run: npm run build
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Envoi dans S3
+        working-directory: dist/portfolio-web/browser
+        env:
+          BUCKET: ${{ vars.S3_BUCKET }}
+        run: |
+          # 1. JS, CSS, médias : nom haché à chaque build -> cache d'un an.
+          #    Pas de --delete : un visiteur resté sur l'ancienne page doit encore trouver ses chunks.
+          aws s3 sync . "s3://$BUCKET" --exclude "*" --include "*.js" --include "*.css" --include "media/*" \
+            --cache-control "public, max-age=31536000, immutable"
+          # 2. Fichiers de public/ (favicon.svg, robots.txt) : nom fixe -> cache court
+          aws s3 sync . "s3://$BUCKET" --exclude "*.html" --exclude "*.js" --exclude "*.css" --exclude "media/*" \
+            --cache-control "public, max-age=3600"
+          # 3. Pages HTML en dernier : revalidées à chaque visite ; --delete retire les pages supprimées
+          aws s3 sync . "s3://$BUCKET" --delete --exclude "*" --include "*.html" \
+            --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+
+      - name: Invalidation CloudFront
+        run: |
+          ID=$(aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_ID }}" \
+            --paths "/*" --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "${{ vars.CLOUDFRONT_ID }}" --id "$ID"
+
+      - name: Vérification
+        env:
+          SITE_URL: https://mounirguizani.is-a.dev
+        run: |
+          curl --silent --fail --max-time 15 "$SITE_URL/" > /dev/null
+          # Une URL inconnue doit renvoyer la page 404 prérendue, avec le code 404
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 15 "$SITE_URL/page-inexistante")" = "404"
+          echo "Site OK"
