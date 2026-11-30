@@ -406,3 +406,39 @@ body::after {
       radial-gradient(720px 520px at 4% 70%, rgb(92 200 243 / 0.06), transparent 70%);
   }
 }
+
+/* --- Paragraphes justifiés ---------------------------------------------------
+   Alignés à gauche et à droite, avec césure automatique (selon <html lang>)
+   pour éviter les grands espaces entre les mots. Les titres et les lignes
+   courtes (méta, étiquettes) ne sont pas concernés : seule la dernière ligne
+   d'un paragraphe reste alignée à gauche. */
+main p,
+main li,
+.lead,
+.soft {
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  text-wrap: pretty;
+}
+main .mono,
+main .eyebrow,
+main .h3,
+main .stat,
+main .display,
+main .chip,
+main .tag,
+main td,
+main th {
+  text-align: left;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+@media (max-width: 480px) {
+  main p,
+  main li,
+  .lead,
+  .soft {
+    text-align: left;
+  }
+}

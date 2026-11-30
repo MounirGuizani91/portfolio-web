@@ -13,6 +13,7 @@ type Step = 0 | 1 | 2;
 
 const EMAIL = 'mounirguizani91@gmail.com';
 const GITHUB = 'https://github.com/MounirGuizani91';
+const LINKEDIN = 'https://www.linkedin.com/in/mounirguizani/';
 const MAX = 5000;
 
 const COPY = {
@@ -210,6 +211,10 @@ const COPY = {
           <button type="button" class="btn btn--small mono" (click)="copyEmail()">{{ copied() ? t().copied : t().copy }}</button>
         </div>
         <div class="channel">
+          <span class="mono small muted">linkedin</span>
+          <a class="channel__value" [href]="linkedin" target="_blank" rel="noopener">linkedin.com/in/mounirguizani</a>
+        </div>
+        <div class="channel">
           <span class="mono small muted">github</span>
           <a class="channel__value" [href]="github" target="_blank" rel="noopener">github.com/MounirGuizani91</a>
         </div>
@@ -271,6 +276,7 @@ export class Contact {
   protected readonly t = computed(() => COPY[this.i18n.lang()]);
   protected readonly email = EMAIL;
   protected readonly github = GITHUB;
+  protected readonly linkedin = LINKEDIN;
   protected readonly max = MAX;
   protected readonly intents: Intent[] = ['mission', 'job', 'tech', 'other'];
   protected readonly intent = signal<Intent>('mission');

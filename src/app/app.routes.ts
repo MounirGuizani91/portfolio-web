@@ -36,6 +36,7 @@ const pages: Routes = [
     canMatch: [slugExists('articles')],
     loadComponent: () => import('./pages/article-detail').then((m) => m.ArticleDetail),
   },
+  { path: 'parcours', loadComponent: () => import('./pages/education').then((m) => m.Education) },
   { path: 'contact', loadComponent: () => import('./pages/contact').then((m) => m.Contact) },
 ];
 

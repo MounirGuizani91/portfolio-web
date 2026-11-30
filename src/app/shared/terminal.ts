@@ -33,7 +33,7 @@ const COPY = {
     whoami: 'mounir · ingénieur full stack senior · java · angular · aws\n// 10 ans : banque, refinancement, titrisation, assurance\n// aime : le code testé, les archis propres, les pipelines verts',
     empty: '(vide)',
     notFound: (p: string) => `cd: ${p}: page introuvable`,
-    contact: 'Formulaire : /contact\nE-mail     : mounirguizani91@gmail.com\nGitHub     : github.com/MounirGuizani91',
+    contact: 'Formulaire : /contact\nE-mail     : mounirguizani91@gmail.com\nLinkedIn   : linkedin.com/in/mounirguizani\nGitHub     : github.com/MounirGuizani91',
     sudo: "Bien essayé. Mais pour avoir les droits, il faudra m'embaucher.",
     unknown: (c: string) => `${c}: commande introuvable. Tapez "help".`,
   },
@@ -55,7 +55,7 @@ const COPY = {
     whoami: 'mounir · senior full stack engineer · java · angular · aws\n// 10 years: banking, refinancing, securitisation, insurance\n// likes: tested code, clean architectures, green pipelines',
     empty: '(empty)',
     notFound: (p: string) => `cd: ${p}: no such page`,
-    contact: 'Form   : /en/contact\nEmail  : mounirguizani91@gmail.com\nGitHub : github.com/MounirGuizani91',
+    contact: 'Form     : /en/contact\nEmail    : mounirguizani91@gmail.com\nLinkedIn : linkedin.com/in/mounirguizani\nGitHub   : github.com/MounirGuizani91',
     sudo: "Nice try. To get root access, you'll have to hire me.",
     unknown: (c: string) => `${c}: command not found. Type "help".`,
   },
@@ -181,7 +181,7 @@ export class Terminal {
         return this.content.missions.map((m) => `${m.startDate}  ${m.slug}`).join('\n') || this.t().empty;
       case 'cd': {
         const page = args[0] ?? '';
-        if (['missions', 'articles', 'projets', 'contact', ''].includes(page)) {
+        if (['missions', 'articles', 'projets', 'parcours', 'contact', ''].includes(page)) {
           void this.router.navigateByUrl(this.i18n.link('/' + page));
           return null;
         }

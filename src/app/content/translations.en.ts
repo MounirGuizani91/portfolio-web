@@ -1357,3 +1357,226 @@ sh.shardCollection(&quot;bank.events&quot;, { _id: &quot;hashed&quot; })
 </ul>
 `,
 };
+
+ARTICLES_EN['scalabilite-kubernetes-hpa-vpa'] = {
+  title: "Horizontal and vertical scaling on Kubernetes: HPA, VPA and nodes",
+  excerpt: "The three levels of scaling on Kubernetes (pods, resources, nodes), the requests that drive everything, HPA, VPA, KEDA, Karpenter, and Spring Batch jobs as indexed Jobs.",
+  html: `<p>On AWS, scaling often relies on managed services that do the work on their own. On <strong>Kubernetes</strong>, it's up to you to wire the mechanisms, at three levels: the <strong>pods</strong>, their <strong>resources</strong>, and the cluster's <strong>nodes</strong>. I set up a complete pre-production environment on Kubernetes at Société Générale; here is the pragmatic approach I took away from it.</p>
+<h2>The three levels of scaling</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Horizontal</th>
+<th>Vertical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pods</strong></td>
+<td>HPA: more replicas of a Deployment</td>
+<td>VPA: more CPU and memory per pod</td>
+</tr>
+<tr>
+<td><strong>Nodes</strong></td>
+<td>Cluster Autoscaler or Karpenter: more machines</td>
+<td>bigger machines (instance type)</td>
+</tr>
+<tr>
+<td><strong>Events</strong></td>
+<td>KEDA: replicas based on a queue, a topic, a cron</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The levels chain together: the HPA creates pods; if they can't find room, they stay <code>Pending</code>; the node autoscaler then adds a machine.</p>
+<h2>It all starts with requests</h2>
+<p>Kubernetes places and scales pods based on their <strong>requests</strong> (what the pod reserves) and their <strong>limits</strong> (what it can't exceed):</p>
+<pre><code class="language-yaml">resources:
+  requests:
+    cpu: &quot;500m&quot;
+    memory: &quot;768Mi&quot;
+  limits:
+    memory: &quot;768Mi&quot;
+</code></pre>
+<ul>
+<li>The HPA computes CPU percentage <strong>relative to requests</strong>: made-up requests give made-up scaling.</li>
+<li>For a JVM, the container memory must cover the heap and everything else (metaspace, threads). <code>-XX:MaxRAMPercentage=75</code> lets the JVM adapt to the container size.</li>
+<li>A CPU limit set too low causes <strong>throttling</strong>: the application slows down with no visible error. Many teams set a memory limit but no CPU limit.</li>
+</ul>
+<h2>Horizontal: the HPA</h2>
+<p>The Horizontal Pod Autoscaler adjusts the number of replicas to hold a target:</p>
+<pre><code class="language-yaml">apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60
+</code></pre>
+<p>What it takes to work well:</p>
+<ul>
+<li>a <strong>stateless</strong> application (sessions and files outside the pod);</li>
+<li>a reliable <strong>readiness probe</strong>: a pod only gets traffic once Spring is really ready;</li>
+<li>a <strong>minimum of 2 replicas</strong> and a PodDisruptionBudget to survive maintenance;</li>
+<li>the <strong>right metric</strong>: for a service waiting on network calls or consuming a queue, CPU lies. <strong>KEDA</strong> lets you scale on queue length (SQS, RabbitMQ, Kafka), even down to zero.</li>
+</ul>
+<h2>Vertical: the VPA</h2>
+<p>The Vertical Pod Autoscaler watches actual usage and recommends (or applies) better requests. How I use it:</p>
+<ul>
+<li><strong>in recommendation mode</strong> (<code>updateMode: "Off"</code>) to size requests correctly from real measurements;</li>
+<li><strong>never with an HPA on the same metric</strong> (CPU or memory): the two mechanisms contradict each other;</li>
+<li>carefully in automatic mode, which may recreate pods to apply the new values.</li>
+</ul>
+<p>Vertical scaling is ideal for workloads that are hard to parallelise, or simply to stop guessing sizes.</p>
+<h2>Nodes: Cluster Autoscaler or Karpenter</h2>
+<p>When pods stay pending for lack of room, you need machines:</p>
+<ul>
+<li><strong>Cluster Autoscaler</strong> adds or removes nodes within predefined groups;</li>
+<li><strong>Karpenter</strong> (widely used on EKS) picks the instance type that fits the pending pods directly, and consolidates under-used nodes.</li>
+</ul>
+<p>A node takes tens of seconds, even minutes, to start: keep some headroom, or anticipate known peaks.</p>
+<h2>What about batch jobs?</h2>
+<p>For a high-volume Spring Batch job, horizontal scaling goes through a <strong>Kubernetes Job</strong>:</p>
+<ul>
+<li><code>parallelism</code> sets how many pods work at the same time;</li>
+<li>an <strong>indexed Job</strong> (<code>completionMode: Indexed</code>) gives each pod a number, ideal for processing one data partition per pod;</li>
+<li>the real ceiling is often <strong>the database</strong>: ten pods in parallel also means ten times more writes.</li>
+</ul>
+<h2>Kubernetes or AWS managed services?</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Kubernetes (EKS)</th>
+<th>ECS / Fargate / Lambda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scaling mechanisms</td>
+<td>HPA, VPA, KEDA, Karpenter: powerful, to configure</td>
+<td>built in, few settings</td>
+</tr>
+<tr>
+<td>Control granularity</td>
+<td>maximum</td>
+<td>enough in most cases</td>
+</tr>
+<tr>
+<td>Operational effort</td>
+<td>significant</td>
+<td>low</td>
+</tr>
+<tr>
+<td>Portability</td>
+<td>multi-cloud and on-premises</td>
+<td>tied to AWS</td>
+</tr>
+</tbody>
+</table>
+<p>Kubernetes gives the finest control, at the cost of real operational expertise. If the platform already exists in the company, it's an excellent choice. Otherwise, managed services often deliver the same elasticity with far fewer moving parts.</p>
+<h2>My checklist</h2>
+<ol>
+<li><strong>Measured requests</strong> (the VPA in recommendation mode helps), not guessed ones.</li>
+<li><strong>Stateless</strong> applications, with a readiness probe and graceful shutdown.</li>
+<li>An <strong>HPA</strong> on the right metric, or <strong>KEDA</strong> for queues and events.</li>
+<li>A <strong>node autoscaler</strong> and headroom to absorb peaks.</li>
+<li>A <strong>load test</strong> before production, with the database in scope.</li>
+</ol>
+`,
+};
+
+ARTICLES_EN['scrum-kanban-difference-simple'] = {
+  title: "Scrum or Kanban: the difference made simple",
+  excerpt: "Short trips or a continuous flow like a restaurant kitchen: the difference between Scrum and Kanban in one picture, a comparison table, and when I choose which.",
+  html: `<p>"Do you work in Scrum or Kanban?" I get asked this a lot in interviews. Over ten years in banking and insurance, I have practised both, and I have even been a Scrum Master. Here is the difference, explained simply, without unnecessary jargon.</p>
+<h2>Scrum: moving forward in short trips</h2>
+<p>Imagine a team that organises its work as a series of <strong>short trips</strong>. Before each departure, you pick the destination and what to pack. During the trip, you avoid changing the route. When you get back, you show what you brought home and look for ways to travel better next time.</p>
+<p>That is Scrum. Each trip is called a <strong>Sprint</strong> and lasts one month at most (often two weeks). The team has three accountabilities: the <strong>Product Owner</strong> decides what brings the most value, the <strong>Scrum Master</strong> helps the team apply the framework well and removes obstacles, and the <strong>Developers</strong> do the work.</p>
+<p>The rhythm comes from fixed events: <strong>Sprint Planning</strong> (preparing the trip), <strong>Daily Scrum</strong> (a fifteen-minute check-in every day), <strong>Sprint Review</strong> (showing the result) and <strong>Sprint Retrospective</strong> (improving the way we work).</p>
+<h2>Kanban: a continuous flow, like a kitchen</h2>
+<p>Now picture a restaurant kitchen. Orders land on a ticket rail, with no warning. A ticket moves from "to prepare" to "cooking" to "served". And above all, a cook does not start ten dishes at once: there is a <strong>limit</strong> on how many dishes are in progress.</p>
+<p>That is Kanban. No sprints, no mandatory roles. It relies on a few principles: <strong>visualise the work</strong> on a board, <strong>limit work in progress</strong> (WIP), <strong>manage the flow</strong> so tasks move without bottlenecks, make <strong>policies explicit</strong> (for example: when is a task "done"?) and <strong>improve continuously</strong>.</p>
+<h2>The comparison at a glance</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Scrum</th>
+<th>Kanban</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rhythm</strong></td>
+<td>Sprints of 1 to 4 weeks</td>
+<td>Continuous flow</td>
+</tr>
+<tr>
+<td><strong>Roles</strong></td>
+<td>Product Owner, Scrum Master, Developers</td>
+<td>No mandatory roles</td>
+</tr>
+<tr>
+<td><strong>Ceremonies</strong></td>
+<td>Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective</td>
+<td>None mandatory, regular reviews recommended</td>
+</tr>
+<tr>
+<td><strong>Planning unit</strong></td>
+<td>The Sprint</td>
+<td>The task, one at a time</td>
+</tr>
+<tr>
+<td><strong>Change along the way</strong></td>
+<td>Avoided during the Sprint</td>
+<td>Possible anytime if capacity allows</td>
+</tr>
+<tr>
+<td><strong>Key metric</strong></td>
+<td>Velocity</td>
+<td>Lead time, cycle time, throughput</td>
+</tr>
+<tr>
+<td><strong>Work-in-progress limit</strong></td>
+<td>Implicit, via the Sprint scope</td>
+<td>Explicit, per board column</td>
+</tr>
+<tr>
+<td><strong>Best for</strong></td>
+<td>Building a product with a backlog to explore</td>
+<td>Run, maintenance, support</td>
+</tr>
+</tbody>
+</table>
+<h2>When I choose which</h2>
+<p>My rule of thumb is simple: <strong>is the work predictable?</strong></p>
+<p>When we are building a product with a backlog to explore, I choose Scrum. On Société Générale's refinancing platform, within a SAFe framework, I facilitated the Daily, Backlog Refinement, Planning Poker, Sprint Review and Retrospective for my team, while remaining a senior developer. My current mission, a migration to AWS with a team of five, also runs in Scrum.</p>
+<p>When work arrives unpredictably, I prefer Kanban. On maintenance-heavy missions, such as at RSI (records management, level 2 support), Viamedis (health third-party payment) or Société Générale's retail banking (payments), an incident cannot wait for the next sprint. A continuous flow feels more natural there.</p>
+<p>At LCL, I worked on six projects, run in Scrum or Kanban depending on the project. There is also a blend of the two, <strong>Scrumban</strong>: you keep some Scrum events while steering the flow with a Kanban board and WIP limits.</p>
+<h2>Misconceptions to forget</h2>
+<p><strong>"Kanban means no process."</strong> Wrong. WIP limits and explicit policies require a lot of discipline.</p>
+<p><strong>"The Daily is a status report to the manager."</strong> No. It is a meeting between Developers to plan the day and spot blockers.</p>
+<p><strong>"Scrum is just mini-waterfalls."</strong> Not either. A Sprint does not chain specification, then development, then testing: it aims for a usable increment, tested as you go.</p>
+<p><strong>"Velocity measures productivity."</strong> Definitely not. It is a forecasting tool specific to each team. Comparing the velocity of two teams makes no sense.</p>
+<h2>In short</h2>
+<ul>
+<li><strong>Scrum</strong>: fixed-length sprints, three accountabilities and regular events.</li>
+<li><strong>Kanban</strong>: a continuous flow, a visible board and limits on work in progress.</li>
+<li>Scrum for building a product, Kanban for run and support.</li>
+<li>The right choice depends on the work, not on trends.</li>
+</ul>
+`,
+};

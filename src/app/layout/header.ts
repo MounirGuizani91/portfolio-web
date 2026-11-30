@@ -4,8 +4,8 @@ import { I18n, LocalizePipe } from '../i18n/i18n';
 import { LiveStatus } from '../shared/live-status';
 
 const COPY = {
-  fr: { home: 'Accueil', missions: 'Missions', projects: 'Projets', articles: 'Articles', contact: 'Me contacter', nav: 'Navigation principale', switchLabel: 'Read in English' },
-  en: { home: 'Home', missions: 'Missions', projects: 'Projects', articles: 'Articles', contact: 'Contact me', nav: 'Main navigation', switchLabel: 'Lire en français' },
+  fr: { home: 'Accueil', missions: 'Missions', projects: 'Projets', education: 'Parcours', articles: 'Articles', contact: 'Me contacter', nav: 'Navigation principale', switchLabel: 'Read in English' },
+  en: { home: 'Home', missions: 'Missions', projects: 'Projects', education: 'Education', articles: 'Articles', contact: 'Contact me', nav: 'Main navigation', switchLabel: 'Lire en français' },
 };
 
 @Component({
@@ -22,6 +22,7 @@ const COPY = {
           <a [routerLink]="'/' | l" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">{{ t().home }}</a>
           <a [routerLink]="'/missions' | l" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t().missions }}</a>
           <a [routerLink]="'/projets' | l" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t().projects }}</a>
+          <a [routerLink]="'/parcours' | l" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t().education }}</a>
           <a [routerLink]="'/articles' | l" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t().articles }}</a>
           <button type="button" class="nav__terminal mono" aria-keyshortcuts="Control+K" (click)="openTerminal.emit()">Ctrl K · terminal</button>
           <a class="lang mono" [routerLink]="i18n.switchUrl()" [attr.hreflang]="other()" [attr.lang]="other()" [attr.aria-label]="t().switchLabel">
@@ -37,7 +38,7 @@ const COPY = {
     .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding-block: 12px; }
     .brand { display: flex; align-items: center; gap: 14px; }
     .logo { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--text); text-decoration: none; }
-    .nav__links { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px; }
+    .nav__links { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; font-size: 15px; }
     .nav__links > a:not(.btn):not(.lang) { color: var(--muted); text-decoration: none; }
     .nav__links > a.is-active { color: var(--text); font-weight: 600; }
     .nav__terminal { background: none; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 13px; min-height: 44px; cursor: pointer; }
