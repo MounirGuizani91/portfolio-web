@@ -4,6 +4,7 @@ import { ContentService, formatDay, formatMonth } from '../content/content.servi
 import { SKILL_AREAS_EN, SKILL_AREAS_FR } from '../content/skills';
 import { I18n, LocalizePipe } from '../i18n/i18n';
 import { SeoService } from '../shared/seo.service';
+import { themesOf } from '../content/themes';
 import { TagList } from '../shared/tag-list';
 
 const COPY = {
@@ -161,7 +162,7 @@ const COPY = {
         <div class="cards">
           @for (a of content.articles.slice(0, 3); track a.slug) {
             <a class="card" [routerLink]="('/articles/' + a.slug) | l">
-              <p class="eyebrow accent">{{ day(a.publishedAt) }} · {{ a.readingTime }} min</p>
+              <p class="eyebrow accent">{{ themeLabel(a) }} · {{ a.readingTime }} min</p>
               <h3 class="h3">{{ a.title }}</h3>
               <p class="soft">{{ a.excerpt }}</p>
             </a>
@@ -242,6 +243,8 @@ export class Home {
   protected readonly t = computed(() => COPY[this.i18n.lang()]);
   protected readonly month = (v?: string | null) => formatMonth(v, this.i18n.lang());
   protected readonly day = (v: string) => formatDay(v, this.i18n.lang());
+  protected readonly themeLabel = (a: { tags?: string[] }) =>
+    themesOf(a).map((t) => t.label[this.i18n.lang()]).slice(0, 2).join(' · ') || 'Article';
 
   protected readonly areas = computed(() => (this.i18n.lang() === 'en' ? SKILL_AREAS_EN : SKILL_AREAS_FR));
   private readonly selected = signal(SKILL_AREAS_FR[0].id);

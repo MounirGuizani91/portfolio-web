@@ -220,23 +220,28 @@ export const PROJECTS_EN: Record<string, ProjectEn> = {
   },
   "tweetalytics": {
     "title": "Tweetalytics: periodic analysis of the public Twitter stream, cloud native on AWS",
-    "summary": "A personal project carried out during my master's at Polytech Nice Sophia: a cloud-native application that collects the public Twitter stream and produces analyses at regular intervals, hosted on AWS Elastic Beanstalk.",
+    "summary": "Personal project: a cloud-native application that collects the public Twitter stream and produces analyses at regular intervals, hosted on AWS Elastic Beanstalk. My first step on AWS, back in 2015.",
     "content": "The stakes\nTurn a continuous, massive data stream, the public Twitter stream, into usable information, without administering servers.\n\nThe solution\n• Continuous collection of the public stream through the Twitter API.\n• Periodic analysis jobs, developed in Java 7.\n• Hosting on AWS Elastic Beanstalk, which handles deployment, scaling and monitoring.\n• Build and packaging with Maven.\n\nWhat it demonstrates\nA cloud-native approach as early as 2015: designing the application for the cloud, delegating operations to a managed service, and processing streaming data. The starting point of my journey on AWS."
   },
   "knn-content-addressable-network": {
     "title": "Distributed kNN over a Content Addressable Network (CAN)",
-    "summary": "A personal project carried out during my master's at Polytech Nice Sophia: computing the k nearest neighbours efficiently over a structured peer-to-peer network, from the baseline implementation to the optimised algorithm and a benchmark on a computing grid.",
+    "summary": "Personal project: computing the k nearest neighbours efficiently over a structured peer-to-peer network, from the baseline implementation to the optimised algorithm, measured on a computing grid. The same principles as the vector search used in AI today.",
     "content": "The stakes\nThe k-nearest-neighbours (kNN) join is costly: for every point of a set R, all the points of S must be compared. At large volumes, the computation must be distributed, and how data is organised across machines is what drives performance. kNN is at the heart of recommendation, similarity search and, today, the vector search used in AI.\n\nThe solution (October 2015 – February 2016)\n• Step 1: a baseline kNN over a Content Addressable Network (CAN), a distributed hash table that splits the space into zones assigned to peers.\n• Step 2: an optimised algorithm that uses the CAN zone structure to visit only the relevant zones.\n• Step 3: a benchmark in a distributed setting, on a computing grid.\n• Java 7 development, testing with JUnit.\n\nWhat it demonstrates\nSolid foundations in algorithms and distributed systems: data distribution, routing, trade-offs between accuracy and cost. The same principles as the MongoDB sharding or DynamoDB partitions I use today."
   },
   "orange-customer-care": {
     "title": "Orange: making customer care autonomous on top-up incidents",
-    "summary": "An academic project, my final-year engineering internship at Orange: a web application designed and delivered end to end on my own, so that customer care can directly resolve subscribers' top-up issues.",
+    "summary": "Final-year internship at Orange: a web application designed and delivered end to end on my own, letting customer care resolve subscribers' top-up incidents directly, with no escalation to engineering.",
     "content": "The stakes\nSubscribers with a top-up problem called customer care, which had to pass the incident on to engineering. The result: delays for subscribers and unnecessary workload for engineers.\n\nThe solution\n• Requirements gathering, functional specifications and UML design.\n• Spring MVC web application, MySQL data access with Hibernate, HTML5, CSS3 and JavaScript front end.\n• Roles and authentication with Spring Security, so each technician only accesses what concerns them.\n• Monitoring of the IN network.\n• Unit and functional tests, documentation, production release.\n\nWhat it demonstrates\nThe ability to start from a real business problem and deliver a complete production solution on my own, from requirements to go-live."
   },
   "ibm-odm-outil-migration": {
     "title": "IBM France: automating the migration to Operational Decision Manager",
-    "summary": "An academic project, my master's final internship at IBM France: a tool built end to end to automate, speed up and make reliable the migration of business rules to IBM ODM.",
+    "summary": "Final-year internship at IBM France: a tool delivered to production that automates, speeds up and makes reliable the migration of business rules to IBM Operational Decision Manager.",
     "content": "The stakes\nIBM Operational Decision Manager (ODM) automates the business rules behind operational decisions. The existing migration procedure was manual, slow and error-prone: a brake on migration projects.\n\nThe solution\n• Requirements gathering, functional specifications and UML design.\n• A tool developed in Java 7 that analyses, converts and automatically fixes the rules before import into ODM.\n• Automated build with Ant and Maven, JUnit tests.\n• Continuous integration and deployment with Bamboo.\n• Functional and technical documentation, production release.\n\nWhat it demonstrates\nThe reflex to automate a repetitive, risky task, and to deliver an industrialised tool (build, tests, CI) in a large-enterprise environment."
+  },
+  "dj-mixer-node": {
+    "title": "In-browser DJ mixer: Node.js, Express, AngularJS and MongoDB",
+    "summary": "Personal project: a real-time web application to mix music directly in the browser, full JavaScript end to end, from the Node.js API to the AngularJS interface.",
+    "content": "The stakes\nDeliver a smooth mixing experience in a plain browser, with no software to install: the sound must react instantly to the user's gestures.\n\nThe solution\n• A JavaScript stack end to end (MEAN): MongoDB, Express.js, AngularJS and Node.js.\n• An Express REST API on Node.js to manage tracks and mixing sessions.\n• An AngularJS interface: two decks, crossfader, volume and tempo controls.\n• Audio processing in the browser with the Web Audio API.\n• Libraries and sessions persisted in MongoDB.\n\nWhat it demonstrates\nCommand of a full JavaScript stack back in 2015, from server to interface, and attention to user experience in an interactive, real-time application."
   }
 };
 

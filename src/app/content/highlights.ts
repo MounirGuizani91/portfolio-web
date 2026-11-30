@@ -157,7 +157,7 @@ export const MISSION_HIGHLIGHTS: Record<string, MissionHighlights> = {
 
 export type ProjectKind = 'academic' | 'perso';
 
-/** Nature des projets : les stages de fin d'études sont académiques, le reste est personnel. */
+/** Nature des projets : stages de fin d'études en entreprise, ou projets personnels. */
 const ACADEMIC = new Set(['ibm-odm-outil-migration', 'orange-customer-care']);
 
 export function projectKind(slug: string): ProjectKind {
@@ -165,6 +165,6 @@ export function projectKind(slug: string): ProjectKind {
 }
 
 export const PROJECT_KIND_LABEL: Record<ProjectKind, Bilingual<string>> = {
-  academic: { fr: '🎓 Projet académique', en: '🎓 Academic project' },
+  academic: { fr: "🎓 Stage de fin d'études", en: '🎓 Final-year internship' },
   perso: { fr: '⚡ Projet perso', en: '⚡ Personal project' },
 };

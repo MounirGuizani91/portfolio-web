@@ -75,7 +75,6 @@ const COPY = {
         @for (a of filtered(); track a.slug) {
           <li>
             <a class="post" [routerLink]="('/articles/' + a.slug) | l">
-              <span class="post__date mono muted small">{{ day(a.publishedAt) }}</span>
               <span class="post__body">
                 <span class="post__themes">
                   @for (th of themes(a); track th.id) {
@@ -111,7 +110,6 @@ const COPY = {
     .post-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
     .post { display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 24px 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
     .post:hover .h3 { color: var(--accent); }
-    .post__date { flex: 0 0 160px; }
     .post__body { flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   `,
 })

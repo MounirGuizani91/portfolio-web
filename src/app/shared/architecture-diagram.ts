@@ -429,6 +429,61 @@ const IBM_ODM: Record<'fr' | 'en', Diagram> = {
   },
 };
 
+const DJ_MIXER: Record<'fr' | 'en', Diagram> = {
+  fr: {
+    heading: 'Comment le mixeur fonctionne',
+    intro: 'Une seule langue de bout en bout, JavaScript : le serveur, l’interface et le traitement du son.',
+    lanes: [
+      {
+        title: 'Le mixage, en direct',
+        caption: 'Le son est traité dans le navigateur : chaque geste sur une platine s’entend immédiatement, sans aller-retour serveur.',
+        flow: [
+          { name: 'DJ', sub: 'gestes en direct', tier: 'user' },
+          { name: 'AngularJS', sub: '2 platines · crossfader', tier: 'compute' },
+          { name: 'Web Audio API', sub: 'volume · tempo · mix', tier: 'compute' },
+          { name: 'Sortie audio', sub: 'temps réel', tier: 'edge' },
+        ],
+      },
+      {
+        title: 'Les morceaux et les sessions',
+        caption: 'L’API Node.js sert les morceaux et enregistre les sessions de mixage dans MongoDB.',
+        flow: [
+          { name: 'Navigateur', sub: 'AngularJS', tier: 'user' },
+          { name: 'Express.js', sub: 'API REST', tier: 'edge' },
+          { name: 'Node.js', sub: 'serveur', tier: 'compute' },
+          { name: 'MongoDB', sub: 'morceaux · sessions', tier: 'data' },
+        ],
+      },
+    ],
+  },
+  en: {
+    heading: 'How the mixer works',
+    intro: 'One language end to end, JavaScript: the server, the interface and the audio processing.',
+    lanes: [
+      {
+        title: 'Live mixing',
+        caption: 'Audio is processed in the browser: every gesture on a deck is heard instantly, with no server round trip.',
+        flow: [
+          { name: 'DJ', sub: 'live gestures', tier: 'user' },
+          { name: 'AngularJS', sub: '2 decks · crossfader', tier: 'compute' },
+          { name: 'Web Audio API', sub: 'volume · tempo · mix', tier: 'compute' },
+          { name: 'Audio output', sub: 'real time', tier: 'edge' },
+        ],
+      },
+      {
+        title: 'Tracks and sessions',
+        caption: 'The Node.js API serves the tracks and stores mixing sessions in MongoDB.',
+        flow: [
+          { name: 'Browser', sub: 'AngularJS', tier: 'user' },
+          { name: 'Express.js', sub: 'REST API', tier: 'edge' },
+          { name: 'Node.js', sub: 'server', tier: 'compute' },
+          { name: 'MongoDB', sub: 'tracks · sessions', tier: 'data' },
+        ],
+      },
+    ],
+  },
+};
+
 /** Schémas disponibles, par slug de projet */
 export const DIAGRAMS: Record<string, Record<'fr' | 'en', Diagram>> = {
   'portfolio-serverless': PORTFOLIO,
@@ -436,6 +491,7 @@ export const DIAGRAMS: Record<string, Record<'fr' | 'en', Diagram>> = {
   'knn-content-addressable-network': KNN_CAN,
   'orange-customer-care': ORANGE,
   'ibm-odm-outil-migration': IBM_ODM,
+  'dj-mixer-node': DJ_MIXER,
 };
 
 /** Schéma explicatif d'un projet (fiche projet). */
