@@ -215,7 +215,7 @@ const COPY = {
     .graph__packet--alt { background: var(--accent-2); }
     .graph__packet--h { animation: packet-h 2.6s linear infinite; }
     .graph__packet--v { animation: packet-v 3.2s linear infinite; }
-    @media (max-width: 640px) { .graph { display: none; } .skills__tabs { display: flex; } }
+    @media (max-width: 640px) { .graph { display: none; } .skills__tabs { display: flex; } .hero { padding-block: 40px 48px; gap: 32px; } }
 
     .strip { border-block: 1px solid var(--border); background: var(--bg-raised); }
     .strip__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; padding-block: 28px; }
