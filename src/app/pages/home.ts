@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContentService, formatDay, formatMonth } from '../content/content.service';
 import { SKILL_AREAS_EN, SKILL_AREAS_FR } from '../content/skills';
@@ -71,7 +71,8 @@ const COPY = {
       </div>
 
       <div class="skills">
-        <div class="graph">
+        <div class="graph-box" #graphBox>
+        <div class="graph" [class.graph--small]="graphScale() < 0.8" [style.transform]="'scale(' + graphScale() + ')'">
           @for (link of links; track $index) {
             <span class="graph__link" aria-hidden="true" [class.graph__link--active]="link.area === active().id"
                   [style.left.px]="link.x" [style.top.px]="link.y" [style.width.px]="link.w" [style.height.px]="link.h"></span>
@@ -94,6 +95,7 @@ const COPY = {
               <span class="mono">{{ node.area.kind }}</span>
             </button>
           }
+        </div>
         </div>
 
         <div class="skills__tabs" role="group" [attr.aria-label]="t().pickArea">
@@ -187,7 +189,13 @@ const COPY = {
     .cursor { animation: blink 1s steps(1) infinite; }
 
     .skills { width: 560px; max-width: 100%; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
-    .graph { position: relative; width: 560px; height: 596px; max-width: 100%; }
+    /* La boîte garde les proportions du graphe ; le graphe est mis à l'échelle pour tenir sur téléphone. */
+    .graph-box { position: relative; width: 100%; aspect-ratio: 560 / 596; overflow: hidden; }
+    .graph { position: absolute; top: 0; left: 0; width: 560px; height: 596px; transform-origin: 0 0; }
+    .graph--small .graph__node strong { font-size: 20px; }
+    .graph--small .graph__node span { display: none; }
+    .graph--small .graph__center strong { font-size: 26px; }
+    .graph--small .graph__center span { font-size: 15px; }
     .graph__link { position: absolute; background: var(--border-strong); transition: background 0.2s; }
     .graph__link--active { background: var(--accent); }
     .graph__center { position: absolute; left: 200px; top: 266px; width: 160px; height: 80px; border-radius: 14px; background: var(--accent); color: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; animation: ring 2.4s ease-out infinite; }
@@ -215,7 +223,7 @@ const COPY = {
     .graph__packet--alt { background: var(--accent-2); }
     .graph__packet--h { animation: packet-h 2.6s linear infinite; }
     .graph__packet--v { animation: packet-v 3.2s linear infinite; }
-    @media (max-width: 640px) { .graph { display: none; } .skills__tabs { display: flex; } .hero { padding-block: 40px 48px; gap: 32px; } }
+    @media (max-width: 640px) { .hero { padding-block: 40px 48px; gap: 32px; } }
 
     .strip { border-block: 1px solid var(--border); background: var(--bg-raised); }
     .strip__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; padding-block: 28px; }
@@ -239,6 +247,9 @@ const COPY = {
 })
 export class Home {
   protected readonly content = inject(ContentService);
+  private readonly graphBox = viewChild<ElementRef<HTMLElement>>('graphBox');
+  /** Échelle du graphe de compétences : 1 sur ordinateur, réduite pour tenir sur téléphone. */
+  protected readonly graphScale = signal(1);
   private readonly i18n = inject(I18n);
   protected readonly t = computed(() => COPY[this.i18n.lang()]);
   protected readonly month = (v?: string | null) => formatMonth(v, this.i18n.lang());
@@ -285,6 +296,16 @@ export class Home {
   }
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const box = this.graphBox()?.nativeElement;
+      if (!box || typeof ResizeObserver === 'undefined') return;
+      const update = () => this.graphScale.set(Math.min(1, box.clientWidth / 560));
+      const observer = new ResizeObserver(update);
+      observer.observe(box);
+      update();
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
     inject(SeoService).set('', this.t().seo);
   }
 }
