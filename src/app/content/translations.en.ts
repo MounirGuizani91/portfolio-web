@@ -66,7 +66,7 @@ export const MISSIONS_EN: Record<string, MissionEn> = {
   "societe-generale-refinancement": {
     "sector": "Treasury and bank refinancing",
     "role": "Senior full stack developer & Scrum Master",
-    "summary": "Redesign of the group's refinancing platform (Collateral Loan Steering System): about 4 million receivables processed on average every day, under SAFe, in a dual role of senior developer and Scrum Master.",
+    "summary": "Redesign of the group's refinancing platform: about 4 million receivables processed on average every day, under SAFe, in a dual role of senior developer and Scrum Master.",
     "context": "A legacy application critical to the group's treasury, dedicated to the mobilisation and securitisation of receivables, had to be fully redesigned without interrupting production: about 4 million receivables to process on average every day, complex business rules and a scaled SAFe framework. A team of about ten in two sub-teams; over the last two years I was both senior full stack developer and Scrum Master of my sub-team.",
     "actions": [
       "Designed the dispatch and sequencing of large batches, with efficient communication between microservices, to absorb about 4 million receivables a day.",
@@ -99,7 +99,7 @@ export const MISSIONS_EN: Record<string, MissionEn> = {
   },
   "lcl-banque-digitale": {
     "sector": "Retail banking",
-    "role": "Software Engineer",
+    "role": "Senior full stack engineer",
     "summary": "Evolving the digital channels of a bank with 6 million retail customers: the lcl.fr website and the \"Mes Comptes – LCL\" mobile app. Six projects delivered, including migrating key journeys to microservices and PSD2 compliance.",
     "context": "LCL's digital channels (Personal and Business website, \"Mes Comptes\" mobile app) serve a bank with about 6 million retail customers. Sensitive journeys, transfers, bank cards, online signature, had to be modernised while meeting regulatory and security requirements. Six projects run in Scrum or Kanban, in teams of 2 to 5.",
     "actions": [
@@ -131,7 +131,7 @@ export const MISSIONS_EN: Record<string, MissionEn> = {
   },
   "viamedis-tiers-payant": {
     "sector": "Supplementary health insurance",
-    "role": "Software Engineer · full stack",
+    "role": "Full stack Software Engineer",
     "summary": "Making www.viamedis.fr, the third-party payment platform between healthcare professionals and supplementary health insurers, more reliable and evolving it, in a small team where each developer covers the whole chain.",
     "context": "Viamedis runs third-party payment on behalf of supplementary health insurers: a service where every error directly affects reimbursements. In a Kanban team of 3, the site had to evolve while cleaning up legacy code.",
     "actions": [
@@ -158,7 +158,7 @@ export const MISSIONS_EN: Record<string, MissionEn> = {
   },
   "societe-generale-banque-de-detail": {
     "sector": "Retail banking",
-    "role": "Software Engineer",
+    "role": "Full stack Software Engineer",
     "summary": "Société Générale's web space for personal and business customers: management of beneficiaries and payment orders, with full traceability of every transaction required.",
     "context": "A solution at the heart of customer payments: management of beneficiaries and payment orders. Every financial transaction had to be traced end to end. Kanban project, team of 5.",
     "actions": [
@@ -186,7 +186,7 @@ export const MISSIONS_EN: Record<string, MissionEn> = {
   "rsi-gestion-electronique-dossiers": {
     "client": "RSI – French self-employed social security scheme",
     "sector": "Social protection",
-    "role": "Software Engineer",
+    "role": "Java Software Engineer",
     "summary": "Third-party maintenance of the electronic records management system for RSI members and contributors: evolving a production system while providing level 2 support.",
     "context": "The electronic records management (EDM) system for the members and contributors of the self-employed social security scheme: a production system used daily, to be evolved without degrading the service. Kanban project, team of 5.",
     "actions": [
