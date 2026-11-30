@@ -24,14 +24,14 @@ const COPY = {
       { value: '16 ans', label: 'mes premières lignes de code' },
       { value: '6 ans', label: "d'études supérieures" },
       { value: '2', label: "diplômes : ingénieur et master" },
-      { value: '4', label: 'projets académiques en entreprise et en labo' },
+      { value: '2', label: "stages de fin d'études en entreprise : Orange, IBM" },
     ],
     kept: "Ce que j'en ai gardé",
     projects: 'Projets de cette période',
     next: 'Et ensuite',
     nextText: "Dix ans de missions dans la banque, le refinancement et l'assurance, où l'algorithmique, la rigueur et les systèmes distribués de ces années servent chaque jour.",
     seeMissions: 'Voir mes missions →',
-    seeProjects: 'Voir les projets académiques →',
+    seeProjects: 'Voir les projets →',
     steps: [
       {
         years: '2010',
@@ -89,14 +89,14 @@ const COPY = {
       { value: '16', label: 'my age when I wrote my first lines of code' },
       { value: '6 yrs', label: 'of higher education' },
       { value: '2', label: "degrees: engineering and master's" },
-      { value: '4', label: 'academic projects in companies and labs' },
+      { value: '2', label: 'final-year internships in companies: Orange, IBM' },
     ],
     kept: 'What I took away',
     projects: 'Projects from this period',
     next: 'What came next',
     nextText: 'Ten years of missions in banking, refinancing and insurance, where the algorithms, rigour and distributed systems of those years are put to use every day.',
     seeMissions: 'See my missions →',
-    seeProjects: 'See the academic projects →',
+    seeProjects: 'See the projects →',
     steps: [
       {
         years: '2010',

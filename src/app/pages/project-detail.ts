@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ContentService, formatMonth } from '../content/content.service';
 import { Mission } from '../content/models';
 import { I18n, LocalizePipe } from '../i18n/i18n';
+import { PROJECT_KIND_LABEL, projectKind } from '../content/highlights';
 import { ArchitectureDiagram, DIAGRAMS } from '../shared/architecture-diagram';
 import { SeoService } from '../shared/seo.service';
 import { TagList } from '../shared/tag-list';
@@ -20,6 +21,7 @@ const COPY = {
     @if (project(); as p) {
       <section class="container page-head">
         <p class="mono muted small"><a [routerLink]="'/projets' | l" class="muted">{{ t().projects }}</a> / <span class="accent">{{ p.slug }}</span></p>
+        <span class="kind mono" [class.kind--academic]="kind() === 'academic'">{{ kindLabel() }}</span>
         <h1 class="display">{{ p.title }}</h1>
         <p class="lead">{{ p.summary }}</p>
         <app-tag-list [tags]="p.stack ?? []" />
@@ -56,6 +58,8 @@ const COPY = {
   styles: `
     .actions { display: flex; flex-wrap: wrap; gap: 12px; }
     .pre { white-space: pre-line; }
+    .kind { font-size: 12px; padding: 3px 10px; border-radius: 999px; color: var(--accent); border: 1px solid rgb(182 243 92 / 0.45); }
+    .kind--academic { color: var(--accent-2); border-color: rgb(92 200 243 / 0.45); }
     .diagram { padding-block: 16px 8px; }
   `,
 })
@@ -69,6 +73,8 @@ export class ProjectDetail {
   protected readonly month = (v?: string | null) => formatMonth(v, this.i18n.lang());
 
   protected readonly project = computed(() => this.content.project(this.slug()));
+  protected readonly kind = computed(() => projectKind(this.slug()));
+  protected readonly kindLabel = computed(() => PROJECT_KIND_LABEL[this.kind()][this.i18n.lang()]);
   protected readonly diagram = computed(() => this.slug() in DIAGRAMS);
   protected readonly missions = computed(() =>
     (this.project()?.relatedMissions ?? []).map((s) => this.content.mission(s)).filter((m): m is Mission => !!m),

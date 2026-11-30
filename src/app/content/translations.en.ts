@@ -213,65 +213,31 @@ export const MISSIONS_EN: Record<string, MissionEn> = {
 };
 
 export const PROJECTS_EN: Record<string, ProjectEn> = {
-  'portfolio-serverless': {
-    title: 'This portfolio: serverless on AWS for a few euros a month',
-    summary:
-      'Prerendered Angular on S3 and CloudFront, a Spring Boot API compiled to native on Lambda, DynamoDB, Terragrunt infrastructure and keyless GitHub Actions pipelines.',
-    content:
-      'Three repos, each with its own pipeline:\n' +
-      '• portfolio-infra: Terraform and Terragrunt (dev and prod environments), per-repo IAM roles assumed via OIDC from GitHub Actions, nightly drift detection.\n' +
-      '• portfolio-api: Java 21 and Spring Boot 3 compiled to native with GraalVM, running on AWS Lambda through Lambda Web Adapter, DynamoDB single-table design.\n' +
-      '• portfolio-web: Angular prerendered into static pages, served by S3 and CloudFront.\n\n' +
-      'Every deployment goes through dev, then a manual approval before prod, with an automatic Lambda rollback if the health check fails.',
+  "portfolio-serverless": {
+    "title": "This portfolio: a serverless platform on AWS, industrialised end to end",
+    "summary": "A personal project built like a real product: prerendered bilingual Angular site, Spring Boot API compiled to native on Lambda, DynamoDB, 100% Terraform and Terragrunt infrastructure, keyless GitHub Actions pipelines. Idle cost: close to zero.",
+    "content": "The stakes\nShow my work the way I would for a client: a product in production, secure, observable and cheap to run, rather than just an online CV.\n\nThe solution\n• Front end: Angular 20 prerendered into static pages (SEO, speed), bilingual French/English, served by S3 and CloudFront.\n• API: Java 21 and Spring Boot 3 compiled to native with GraalVM, running on AWS Lambda: fast start-up, no servers to manage.\n• Data: DynamoDB single-table design, within the always-free tier.\n• Infrastructure: 100% Terraform and Terragrunt, dev and prod environments, nightly drift detection.\n• Delivery: three repos, three GitHub Actions pipelines, OIDC authentication to AWS (no stored key), manual approval before prod and automatic rollback.\n• An Angular back-office to publish missions, projects and articles.\n\nWhat it demonstrates\nThe ability to design, secure, industrialise and run a complete cloud platform on my own, with the same standards as on client missions."
   },
-  'orange-customer-care': {
-    title: 'Orange: customer care and IN network monitoring',
-    summary:
-      'Academic project (final-year internship, engineering degree): a solution built from scratch to make customer care autonomous on top-up issues.',
-    content:
-      'Subscribers with top-up issues called customer care, which often had to escalate them to engineering. This solution lets customer care technicians fix subscriber account issues directly, reducing the load on engineering. Project delivered on my own.\n\n' +
-      '• Requirements gathering, functional specifications and UML design.\n' +
-      '• Spring MVC back-end, MySQL data access with Hibernate.\n' +
-      '• Front-end in HTML5, CSS3 and JavaScript.\n' +
-      '• Roles and authentication with Spring Security, monitoring set-up.\n' +
-      '• Unit and functional tests, documentation, production release.',
+  "tweetalytics": {
+    "title": "Tweetalytics: periodic analysis of the public Twitter stream, cloud native on AWS",
+    "summary": "A personal project carried out during my master's at Polytech Nice Sophia: a cloud-native application that collects the public Twitter stream and produces analyses at regular intervals, hosted on AWS Elastic Beanstalk.",
+    "content": "The stakes\nTurn a continuous, massive data stream, the public Twitter stream, into usable information, without administering servers.\n\nThe solution\n• Continuous collection of the public stream through the Twitter API.\n• Periodic analysis jobs, developed in Java 7.\n• Hosting on AWS Elastic Beanstalk, which handles deployment, scaling and monitoring.\n• Build and packaging with Maven.\n\nWhat it demonstrates\nA cloud-native approach as early as 2015: designing the application for the cloud, delegating operations to a managed service, and processing streaming data. The starting point of my journey on AWS."
   },
-  'ibm-odm-outil-migration': {
-    title: 'IBM France: migration tool to Operational Decision Manager',
-    summary:
-      "Academic project (final-year internship, Master's degree): a tool built from scratch to automate, speed up and make reliable the migration from Eclipse to IBM ODM.",
-    content:
-      'IBM Operational Decision Manager (ODM) automates and manages the business rules behind operational decisions. The original migration procedure was slow and inefficient: I designed and built a tool on my own to automate, optimise and fix it.\n\n' +
-      '• Requirements gathering, functional specifications and UML design.\n' +
-      '• Java 7 development, builds with Ant and Maven.\n' +
-      '• Continuous integration and deployment with Bamboo.\n' +
-      '• Unit and functional tests, functional and technical documentation, production release.',
+  "knn-content-addressable-network": {
+    "title": "Distributed kNN over a Content Addressable Network (CAN)",
+    "summary": "A personal project carried out during my master's at Polytech Nice Sophia: computing the k nearest neighbours efficiently over a structured peer-to-peer network, from the baseline implementation to the optimised algorithm and a benchmark on a computing grid.",
+    "content": "The stakes\nThe k-nearest-neighbours (kNN) join is costly: for every point of a set R, all the points of S must be compared. At large volumes, the computation must be distributed, and how data is organised across machines is what drives performance. kNN is at the heart of recommendation, similarity search and, today, the vector search used in AI.\n\nThe solution (October 2015 – February 2016)\n• Step 1: a baseline kNN over a Content Addressable Network (CAN), a distributed hash table that splits the space into zones assigned to peers.\n• Step 2: an optimised algorithm that uses the CAN zone structure to visit only the relevant zones.\n• Step 3: a benchmark in a distributed setting, on a computing grid.\n• Java 7 development, testing with JUnit.\n\nWhat it demonstrates\nSolid foundations in algorithms and distributed systems: data distribution, routing, trade-offs between accuracy and cost. The same principles as the MongoDB sharding or DynamoDB partitions I use today."
   },
-};
-
-PROJECTS_EN['tweetalytics'] = {
-  title: 'Tweetalytics: periodic analysis of the public Twitter stream, on AWS',
-  summary:
-    'Academic project (Polytech Nice Sophia): a cloud-native application that periodically analyses the public Twitter stream, designed from day one to run on AWS Elastic Beanstalk.',
-  content:
-    'An application designed cloud native from the start: it collects the public Twitter stream, produces analyses at regular intervals and runs on Amazon Elastic Beanstalk, which handles deployment, scaling and monitoring.\n\n' +
-    '• Design of a cloud-native application, hosted on AWS through Elastic Beanstalk.\n' +
-    '• Collection of the public Twitter stream and periodic analysis jobs.\n' +
-    '• Java 7 development, build and packaging with Maven.\n' +
-    '• A first step into the AWS cloud back in 2015, long before the serverless architecture of this portfolio.',
-};
-
-PROJECTS_EN['knn-content-addressable-network'] = {
-  title: 'Distributed kNN over a Content Addressable Network (CAN)',
-  summary:
-    'Academic project (Polytech Nice Sophia): efficient k-nearest-neighbours computation over a structured peer-to-peer network, from the baseline implementation to the optimised algorithm and a benchmark on a computing grid.',
-  content:
-    'The k nearest neighbours (kNN) operation finds, for a given point, its k closest points in a set S. The kNN join is costly: for every point of a set R, all the points of S must be checked against a distance metric. To scale to large sets, the computation has to be distributed, on a cluster or in the cloud.\n\n' +
-    'Structured overlays based on distributed hash tables (Chord, Pastry, Kademlia, Cassandra, Content Addressable Network) spread data across peers by hashing and guarantee fast retrieval. The goal: an efficient kNN implementation over CAN (October 2015 – February 2016).\n\n' +
-    '• Step 1: a basic, non-optimised kNN over CAN, used as the baseline.\n' +
-    '• Step 2: an optimised algorithm that makes the best use of the CAN zone structure.\n' +
-    '• Step 3: a benchmark of the solution in a distributed setting, on a computing grid.\n' +
-    '• Java 7 development, testing with JUnit.',
+  "orange-customer-care": {
+    "title": "Orange: making customer care autonomous on top-up incidents",
+    "summary": "An academic project, my final-year engineering internship at Orange: a web application designed and delivered end to end on my own, so that customer care can directly resolve subscribers' top-up issues.",
+    "content": "The stakes\nSubscribers with a top-up problem called customer care, which had to pass the incident on to engineering. The result: delays for subscribers and unnecessary workload for engineers.\n\nThe solution\n• Requirements gathering, functional specifications and UML design.\n• Spring MVC web application, MySQL data access with Hibernate, HTML5, CSS3 and JavaScript front end.\n• Roles and authentication with Spring Security, so each technician only accesses what concerns them.\n• Monitoring of the IN network.\n• Unit and functional tests, documentation, production release.\n\nWhat it demonstrates\nThe ability to start from a real business problem and deliver a complete production solution on my own, from requirements to go-live."
+  },
+  "ibm-odm-outil-migration": {
+    "title": "IBM France: automating the migration to Operational Decision Manager",
+    "summary": "An academic project, my master's final internship at IBM France: a tool built end to end to automate, speed up and make reliable the migration of business rules to IBM ODM.",
+    "content": "The stakes\nIBM Operational Decision Manager (ODM) automates the business rules behind operational decisions. The existing migration procedure was manual, slow and error-prone: a brake on migration projects.\n\nThe solution\n• Requirements gathering, functional specifications and UML design.\n• A tool developed in Java 7 that analyses, converts and automatically fixes the rules before import into ODM.\n• Automated build with Ant and Maven, JUnit tests.\n• Continuous integration and deployment with Bamboo.\n• Functional and technical documentation, production release.\n\nWhat it demonstrates\nThe reflex to automate a repetitive, risky task, and to deliver an industrialised tool (build, tests, CI) in a large-enterprise environment."
+  }
 };
 
 export const ARTICLES_EN: Record<string, ArticleEn> = {

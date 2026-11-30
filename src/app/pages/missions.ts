@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContentService, formatDuration, formatMonth } from '../content/content.service';
 import { I18n, LocalizePipe } from '../i18n/i18n';
+import { MISSION_HIGHLIGHTS } from '../content/highlights';
 import { SeoService } from '../shared/seo.service';
 import { ClientBadge } from '../shared/client-badge';
 import { TagList } from '../shared/tag-list';
@@ -14,6 +15,8 @@ const COPY = {
     count: (n: number) => `${n} mission${n > 1 ? 's' : ''}`,
     with: 'avec',
     ongoing: 'En cours',
+    business: 'Enjeu métier',
+    tech: 'Défi technique',
     readMore: 'Lire la fiche →',
     empty: 'Aucune mission pour cette techno.',
     more: (n: number) => `+${n}`,
@@ -28,6 +31,8 @@ const COPY = {
     count: (n: number) => `${n} mission${n > 1 ? 's' : ''}`,
     with: 'with',
     ongoing: 'Ongoing',
+    business: 'Business stakes',
+    tech: 'Technical challenge',
     readMore: 'Read more →',
     empty: 'No mission with this technology.',
     more: (n: number) => `+${n}`,
@@ -89,7 +94,13 @@ const VISIBLE_TAGS = 6;
               </header>
 
               <div class="mission__body">
-                <p class="soft">{{ m.summary }}</p>
+                <div class="mission__text">
+                  <p class="soft">{{ m.summary }}</p>
+                  @if (highlight(m.slug); as h) {
+                    <p class="mission__stake small"><span class="mono">💼 {{ t().business }}</span> {{ h.business[lang()][0] }}</p>
+                    <p class="mission__stake mission__stake--tech small"><span class="mono">⚙️ {{ t().tech }}</span> {{ h.tech[lang()][0] }}</p>
+                  }
+                </div>
                 @if (m.results?.length) {
                   <div class="mission__results">
                     @for (r of m.results!.slice(0, 2); track $index) {
@@ -133,7 +144,11 @@ const VISIBLE_TAGS = 6;
     .mission__client { margin: 0; font-size: 24px; }
     .mission__role { margin: 0; }
     .mission__body { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-start; }
-    .mission__body > p { flex: 999 1 380px; margin: 0; }
+    .mission__text { flex: 999 1 380px; display: flex; flex-direction: column; gap: 10px; }
+    .mission__text p { margin: 0; }
+    .mission__stake { color: var(--text-soft); padding-left: 12px; border-left: 2px solid var(--accent-2); }
+    .mission__stake--tech { border-left-color: var(--accent); }
+    .mission__stake .mono { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
     .mission__results { flex: 1 1 220px; display: flex; flex-direction: column; gap: 10px; border-left: 2px solid var(--accent); padding-left: 14px; }
     .result { display: flex; flex-direction: column; }
     .result__value { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.1; }
@@ -150,6 +165,8 @@ export class Missions {
   protected readonly t = computed(() => COPY[this.i18n.lang()]);
   protected readonly month = (v?: string | null) => formatMonth(v, this.i18n.lang());
   protected readonly duration = (s: string, e?: string | null) => formatDuration(s, e, this.i18n.lang());
+  protected readonly lang = this.i18n.lang;
+  protected readonly highlight = (slug: string) => MISSION_HIGHLIGHTS[slug] ?? null;
   protected readonly tags = computed(() => [this.ALL, ...this.content.missionTags()]);
   protected readonly selected = signal(this.ALL);
   protected readonly topTags = 12;
